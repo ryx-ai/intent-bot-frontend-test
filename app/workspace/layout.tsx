@@ -77,6 +77,7 @@ const SUPER_ADMIN_GROUPS: NavGroup[] = [
       { label: "Tenants", href: "/workspace/admin/tenants", icon: "users" },
       { label: "Packages", href: "/workspace/admin/plans", icon: "plans" },
       { label: "Core prompt", href: "/workspace/admin/core-prompt", icon: "prompt" },
+      { label: "AI usage", href: "/workspace/admin/ai-usage", icon: "usage" },
     ],
   },
 ];
@@ -120,6 +121,12 @@ function NavIcon({ name }: { name: string }) {
       </>
     ),
     prompt: <path d="M4 6h16M4 12h10M4 18h7" />,
+    usage: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M14.5 9.5c-.4-.9-1.4-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1.1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1.1 0-2.1-.6-2.5-1.5M12 6.5V8M12 16v1.5" />
+      </>
+    ),
   };
   return (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ flexShrink: 0 }}>

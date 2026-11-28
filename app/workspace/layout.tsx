@@ -78,6 +78,7 @@ const SUPER_ADMIN_GROUPS: NavGroup[] = [
       { label: "Packages", href: "/workspace/admin/plans", icon: "plans" },
       { label: "Core prompt", href: "/workspace/admin/core-prompt", icon: "prompt" },
       { label: "AI usage", href: "/workspace/admin/ai-usage", icon: "usage" },
+      { label: "Security", href: "/workspace/admin/security", icon: "lock" },
     ],
   },
 ];
@@ -121,6 +122,12 @@ function NavIcon({ name }: { name: string }) {
       </>
     ),
     prompt: <path d="M4 6h16M4 12h10M4 18h7" />,
+    lock: (
+      <>
+        <rect x="4" y="11" width="16" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </>
+    ),
     usage: (
       <>
         <circle cx="12" cy="12" r="9" />

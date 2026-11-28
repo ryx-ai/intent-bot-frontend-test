@@ -45,7 +45,11 @@ export default function AuthPage() {
 }
 
 function AuthPageInner() {
-  const { login, signup, googleAuth } = useAuth();
+  const { login, signup, googleAuth, verifyTwoStep } = useAuth();
+  // Set when the password (or Google) was right and the authenticator code is next.
+  const [challenge, setChallenge] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [useRecovery, setUseRecovery] = useState(false);
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -87,7 +91,12 @@ function AuthPageInner() {
                 setLoading(true);
                 setError("");
                 try {
-                  await googleAuth(response.credential);
+                  const res = await googleAuth(response.credential);
+                  if (res.status === "two_step_required" && res.challenge) {
+                    setChallenge(res.challenge);
+                    setLoading(false);
+                    return;
+                  }
                   setSuccess(true);
                 } catch (err: unknown) {
                   setLoading(false);
@@ -147,7 +156,13 @@ function AuthPageInner() {
       }
 
       if (mode === "signin") {
-        await login(email, password);
+        const res = await login(email, password);
+        if (res.status === "two_step_required" && res.challenge) {
+          setChallenge(res.challenge);
+          setCode("");
+          setLoading(false);
+          return;
+        }
       } else {
         await signup(fullName, email, password);
       }
@@ -179,6 +194,29 @@ function AuthPageInner() {
       }
       setPassword("");
       setLoading(false);
+    }
+  }
+
+  async function handleCode(e: FormEvent) {
+    e.preventDefault();
+    if (!challenge) return;
+    setError("");
+    setLoading(true);
+    try {
+      await verifyTwoStep(challenge, code);
+      setSuccess(true);
+    } catch (err) {
+      setLoading(false);
+      setCode("");
+      if (err instanceof ApiError && err.status === 401 && /expired/i.test(String(err.detail))) {
+        setChallenge(null);
+        setPassword("");
+        setError("That took too long. Please sign in again.");
+      } else if (err instanceof ApiError && typeof err.detail === "string") {
+        setError(err.detail);
+      } else {
+        setError("Network error. Check your internet connection.");
+      }
     }
   }
 
@@ -293,6 +331,73 @@ function AuthPageInner() {
               />
             </div>
 
+            {challenge ? (
+              <form onSubmit={handleCode}>
+                <div style={{ marginBottom: 22 }}>
+                  <h1 style={{ fontSize: 28, fontWeight: 700, color: "var(--lg-text)", letterSpacing: "-0.03em", margin: 0 }}>
+                    Two-step sign-in
+                  </h1>
+                  <p style={{ fontSize: 14, color: "var(--lg-muted)", margin: "8px 0 0", lineHeight: 1.55 }}>
+                    {useRecovery
+                      ? "Type one of your recovery codes. Each code works once."
+                      : "Open your authenticator app and type the 6-digit code for Ferry by RYX AI."}
+                  </p>
+                </div>
+                <label htmlFor="two-step-code" className="lg-label">
+                  {useRecovery ? "Recovery code" : "6-digit code"}
+                </label>
+                <input
+                  id="two-step-code"
+                  className="lg-input"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  inputMode={useRecovery ? "text" : "numeric"}
+                  autoComplete="one-time-code"
+                  autoFocus
+                  maxLength={useRecovery ? 12 : 6}
+                  placeholder={useRecovery ? "abcde-12345" : "123456"}
+                  style={{ fontSize: 22, letterSpacing: useRecovery ? "0.08em" : "0.4em", textAlign: "center" }}
+                />
+                {error && (
+                  <p style={{ margin: "12px 0 0", fontSize: 13, color: "#dc2626", whiteSpace: "pre-line" }}>{error}</p>
+                )}
+                <button
+                  type="submit"
+                  className="lg-primary"
+                  disabled={loading || code.trim().length < 6}
+                  style={{ marginTop: 18, background: "var(--lg-primary)", cursor: loading ? "wait" : "pointer", opacity: loading || code.trim().length < 6 ? 0.6 : 1 }}
+                >
+                  {loading ? "Checking…" : "Verify and sign in"}
+                </button>
+                <div style={{ display: "flex", justifyContent: "space-between", marginTop: 16 }}>
+                  <button
+                    type="button"
+                    className="lg-link"
+                    onClick={() => {
+                      setUseRecovery(!useRecovery);
+                      setCode("");
+                      setError("");
+                    }}
+                  >
+                    {useRecovery ? "Use the app code" : "Lost your phone? Use a recovery code"}
+                  </button>
+                  <button
+                    type="button"
+                    className="lg-link"
+                    style={{ fontWeight: 500, color: "var(--lg-muted)" }}
+                    onClick={() => {
+                      setChallenge(null);
+                      setCode("");
+                      setError("");
+                      setPassword("");
+                    }}
+                  >
+                    ← Back
+                  </button>
+                </div>
+              </form>
+            ) : (
+            <>
             <div style={{ marginBottom: 26 }}>
               <h1 style={{ fontSize: 28, fontWeight: 700, color: "var(--lg-text)", letterSpacing: "-0.03em", margin: 0 }}>
                 {mode === "signin" ? "Welcome back" : mode === "signup" ? "Create your account" : "Reset your password"}
@@ -544,6 +649,8 @@ function AuthPageInner() {
                   </div>
                 )}
               </form>
+            )}
+            </>
             )}
           </div>
         </main>

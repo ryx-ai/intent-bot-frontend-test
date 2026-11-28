@@ -55,11 +55,23 @@ class ApiError extends Error {
 // specific in-page meaning) and when we're already sitting on the login page.
 function maybeRedirectOnAuthError(endpoint: string, status: number, detail?: string) {
   if (
+    status === 403 &&
+    detail === "two_step_setup_required" &&
+    typeof window !== "undefined" &&
+    window.location.pathname !== "/workspace/admin/security"
+  ) {
+    // Full page load on purpose: this runs outside React (like the login redirect below).
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.href = "/workspace/admin/security";
+    return;
+  }
+  if (
     (status === 401 || (status === 403 && (detail === "tenant_suspended" || detail === "tenant_deleted"))) &&
     typeof window !== "undefined" &&
     !endpoint.startsWith("/api/auth/login") &&
     !endpoint.startsWith("/api/auth/logout") &&
     !endpoint.startsWith("/api/auth/google") &&
+    !endpoint.startsWith("/api/auth/two-step/") &&
     !endpoint.startsWith("/api/auth/forgot-password") &&
     !endpoint.startsWith("/api/auth/reset-password") &&
     window.location.pathname !== "/" &&

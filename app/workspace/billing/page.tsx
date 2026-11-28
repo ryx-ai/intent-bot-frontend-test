@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Script from "next/script";
 import { api, ApiError } from "@/lib/api";
 import { Spinner } from "../_components/Loader";
+import { Button, Notice, PageHeader } from "../_components/ui";
 import type { Plan, SubscriptionStatus } from "@/lib/types";
 
 interface CreateOrderResponse {
@@ -279,36 +280,25 @@ export default function BillingPage() {
           .bl-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; align-items: stretch; }
           .bl-plan { transition: transform .18s ease, box-shadow .18s ease; }
           .bl-plan:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(15,23,42,.10) !important; }
-          .bl-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(15,23,42,.22) !important; }
           .bl-current { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
           .bl-limits { display: flex; gap: 1rem; }
           @media (max-width: 640px) { .bl-limits { width: 100%; } .bl-limits > div { flex: 1; } }
         `}</style>
 
-        <header style={{ marginBottom: "1.5rem" }}>
-          <h1 style={{ margin: "0 0 0.35rem", fontSize: "1.75rem", fontWeight: 700, letterSpacing: "-0.02em", color: "var(--text-primary)" }}>
-            Plans &amp; billing
-          </h1>
-          <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.95rem" }}>
-            Pick the plan that fits your business. Payments are handled securely by Razorpay.
-          </p>
-        </header>
+        <div style={{ marginBottom: "1.5rem" }}>
+          <PageHeader
+            title="Plans & billing"
+            description="Pick the plan that fits your business. Payments are handled securely by Razorpay."
+          />
+        </div>
 
-        {error && (
-          <div style={{ marginBottom: "1.25rem", padding: "0.8rem 1rem", borderRadius: 12, border: "1px solid rgba(239, 68, 68, 0.25)", background: "rgba(239, 68, 68, 0.06)", color: "var(--error)", fontSize: "0.86rem" }}>
-            {error}
-          </div>
-        )}
-        {success && (
-          <div style={{ marginBottom: "1.25rem", padding: "0.8rem 1rem", borderRadius: 12, border: "1px solid rgba(16, 185, 129, 0.3)", background: "rgba(16, 185, 129, 0.06)", color: "#047857", fontSize: "0.86rem" }}>
-            {success}
-          </div>
-        )}
+        {error && <Notice tone="error" className="ui-mb">{error}</Notice>}
+        {success && <Notice tone="success" className="ui-mb">{success}</Notice>}
 
         {!isActive && (
-          <div style={{ marginBottom: "1.25rem", padding: "0.9rem 1.1rem", borderRadius: 14, border: "1px solid rgba(239, 68, 68, 0.25)", background: "rgba(239, 68, 68, 0.05)", fontSize: "0.88rem", color: "var(--text-primary)", lineHeight: 1.5 }}>
+          <Notice tone="error" className="ui-mb ui-notice--plain">
             <strong>{isTrial ? "Your free trial has ended." : "Your plan has ended."}</strong> The chat on your website is paused. Choose a plan below to turn it back on straight away.
-          </div>
+          </Notice>
         )}
 
         {/* Current plan */}
@@ -412,27 +402,13 @@ export default function BillingPage() {
                   ))}
                 </ul>
 
-                <button
-                  type="button"
-                  className="bl-btn"
+                <Button
+                  size="lg"
+                  block
+                  variant={disabled && !isProcessing ? "muted" : "primary"}
                   onClick={() => handleUpgradePlan(plan)}
                   disabled={disabled}
-                  style={{
-                    marginTop: "auto",
-                    width: "100%",
-                    padding: "0.75rem 1rem",
-                    borderRadius: 11,
-                    border: "none",
-                    background: disabled && !isProcessing ? "var(--bg-hover)" : "var(--ink)",
-                    color: disabled && !isProcessing ? "var(--text-muted)" : "#fff",
-                    fontWeight: 600,
-                    fontFamily: "inherit",
-                    fontSize: "0.9rem",
-                    cursor: disabled ? "not-allowed" : "pointer",
-                    opacity: isProcessing ? 0.75 : 1,
-                    boxShadow: disabled ? "none" : "0 4px 12px rgba(15,23,42,.18)",
-                    transition: "transform .15s ease, box-shadow .15s ease",
-                  }}
+                  style={{ marginTop: "auto" }}
                 >
                   {isCurrent
                     ? isCurrentExpired
@@ -449,7 +425,7 @@ export default function BillingPage() {
                       : plan.price_inr <= 0
                         ? "Included in your trial"
                         : `Choose ${plan.name}`}
-                </button>
+                </Button>
               </div>
             );
           })}

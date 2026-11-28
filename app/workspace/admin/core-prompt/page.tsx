@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
+import { Button, Dialog, Input, Notice, Page, PageHeader, Select } from "../../_components/ui";
 import type { UserInfo } from "@/lib/types";
 
 interface GlobalPromptResponse {
@@ -257,198 +258,58 @@ export default function CorePromptAdminPage() {
   const isDirty = config && templateText !== config.template;
 
   return (
-    <div
-      style={{
-        width: "100%",
-        padding: "1.5rem 2rem",
-        boxSizing: "border-box",
-        maxWidth: 1400,
-        margin: "0 auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: "1rem",
-        color: "var(--text-primary)",
-        fontFamily: "'Inter', sans-serif",
-      }}
-    >
-      {/* Header */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          flexWrap: "wrap",
-          gap: "1rem",
-        }}
-      >
-        <div>
-          <div
-            style={{
-              fontSize: "0.75rem",
-              fontWeight: 700,
-              letterSpacing: "0.08em",
-              color: "var(--text-muted)",
-              textTransform: "uppercase",
-              marginBottom: "0.3rem",
-            }}
-          >
-            Platform
-          </div>
-          <h1
-            style={{
-              fontSize: "1.75rem",
-              fontWeight: 700,
-              color: "var(--text-primary)",
-              margin: 0,
-              letterSpacing: "-0.02em",
-            }}
-          >
-            Core prompt
-          </h1>
-          <p
-            style={{
-              margin: "0.3rem 0 0 0",
-              fontSize: "0.9rem",
-              color: "var(--text-secondary)",
-              maxWidth: 820,
-              lineHeight: 1.5,
-            }}
-          >
-            The master instructions every customer&apos;s assistant follows. Saving here changes every assistant on the platform.
-          </p>
-          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: "0.7rem", fontSize: "0.8rem", color: "var(--text-secondary)" }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "0.2rem 0.65rem", borderRadius: 999, border: "1px solid var(--border)", background: "var(--bg-card)", fontWeight: 600, color: "var(--text-primary)" }}>
-              <span aria-hidden style={{ width: 7, height: 7, borderRadius: "50%", background: isCustomized ? "#f59e0b" : "#10b981" }} />
+    <Page>
+      <PageHeader
+        eyebrow="Platform"
+        title="Core prompt"
+        description={
+          <>The master instructions every customer&apos;s assistant follows. Saving here changes every assistant on the platform.</>
+        }
+        meta={
+          <>
+            <span className="ui-pill">
+              <span aria-hidden className="ui-dot" style={{ background: isCustomized ? "#f59e0b" : "#10b981" }} />
               {isCustomized ? "Customised" : "Platform default"}
             </span>
-            <span style={{ padding: "0.2rem 0.65rem", borderRadius: 999, border: "1px solid var(--border)", background: "var(--bg-card)", fontWeight: 600, color: "var(--text-primary)" }}>
-              v{config?.version ?? 1}
-            </span>
+            <span className="ui-pill">v{config?.version ?? 1}</span>
             <span>
               {config?.updated_at
                 ? `Last changed ${new Date(config.updated_at).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}${config?.updated_by_email ? ` by ${config.updated_by_email}` : ""}`
                 : "Never changed"}
             </span>
-          </div>
-        </div>
+          </>
+        }
+        actions={
+          <>
+            {isCustomized && (
+              <Button variant="secondary" className="ui-btn--danger-text" onClick={() => setShowResetDialog(true)} disabled={resetting || saving}>
+                Reset to default
+              </Button>
+            )}
+            <Button variant="secondary" onClick={handlePreview} disabled={previewing || saving}>
+              {previewing ? "Building preview..." : "Preview"}
+            </Button>
+            <Button onClick={handleSave} disabled={saving || resetting}>
+              {saving ? "Saving..." : isDirty ? "Save changes •" : "Save changes"}
+            </Button>
+          </>
+        }
+      />
 
-        {/* Action Buttons Top Bar */}
-        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
-          {isCustomized && (
-            <button
-              type="button"
-              onClick={() => setShowResetDialog(true)}
-              disabled={resetting || saving}
-              style={{
-                padding: "0.6rem 1rem",
-                borderRadius: "8px",
-                fontSize: "0.85rem",
-                fontWeight: 600,
-                border: "1px solid var(--border)",
-                backgroundColor: "var(--bg-card)",
-                color: "var(--error, #EF4444)",
-                cursor: "pointer",
-                transition: "all 0.15s ease",
-              }}
-            >
-              Reset to default
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={handlePreview}
-            disabled={previewing || saving}
-            style={{
-              padding: "0.6rem 1.1rem",
-              borderRadius: "10px",
-              fontSize: "0.85rem",
-              fontWeight: 600,
-              border: "1px solid var(--border)",
-              backgroundColor: "var(--bg-card)",
-              color: "var(--text-primary)",
-              cursor: "pointer",
-              transition: "all 0.15s ease",
-            }}
-          >
-            {previewing ? "Building preview..." : "Preview"}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving || resetting}
-            style={{
-              padding: "0.6rem 1.3rem",
-              borderRadius: "10px",
-              fontSize: "0.85rem",
-              fontWeight: 600,
-              border: "none",
-              backgroundColor: "var(--text-primary)",
-              color: "var(--bg-card)",
-              cursor: saving ? "not-allowed" : "pointer",
-              opacity: saving ? 0.7 : 1,
-              transition: "all 0.15s ease",
-              boxShadow: "0 2px 8px color-mix(in srgb, var(--text-primary) 16%, transparent)",
-            }}
-          >
-            {saving ? "Saving..." : isDirty ? "Save changes •" : "Save changes"}
-          </button>
-        </div>
-      </div>
-
-      {/* Feedback Banner */}
       {feedback && (
-        <div
-          style={{
-            padding: "0.85rem 1.25rem",
-            borderRadius: "8px",
-            fontSize: "0.875rem",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            backgroundColor:
-              feedback.type === "success" ? "rgba(16, 185, 129, 0.12)" : "rgba(239, 68, 68, 0.12)",
-            border: `1px solid ${
-              feedback.type === "success" ? "rgba(16, 185, 129, 0.35)" : "rgba(239, 68, 68, 0.35)"
-            }`,
-            color: feedback.type === "success" ? "var(--success, #10B981)" : "var(--error, #EF4444)",
-          }}
-        >
-          <span>{feedback.message}</span>
-          <button
-            type="button"
-            onClick={() => setFeedback(null)}
-            style={{
-              background: "none",
-              border: "none",
-              color: "inherit",
-              cursor: "pointer",
-              fontSize: "1.1rem",
-              lineHeight: 1,
-              padding: "0 0.25rem",
-            }}
-          >
-            &times;
-          </button>
-        </div>
+        <Notice tone={feedback.type === "success" ? "success" : "error"}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+            <span>{feedback.message}</span>
+            <button type="button" className="ui-close" aria-label="Dismiss" onClick={() => setFeedback(null)}>
+              &times;
+            </button>
+          </div>
+        </Notice>
       )}
 
-      {/* Validation Errors Box */}
       {validationErrors.length > 0 && (
-        <div
-          style={{
-            padding: "1rem 1.25rem",
-            borderRadius: "8px",
-            backgroundColor: "rgba(239, 68, 68, 0.08)",
-            border: "1px solid rgba(239, 68, 68, 0.3)",
-            color: "var(--error, #EF4444)",
-            fontSize: "0.85rem",
-          }}
-        >
-          <div style={{ fontWeight: 600, marginBottom: "0.5rem" }}>
-            Protocol Validation Errors ({validationErrors.length})
-          </div>
+        <Notice tone="error">
+          <div style={{ fontWeight: 600, marginBottom: "0.5rem" }}>Protocol Validation Errors ({validationErrors.length})</div>
           <ul style={{ margin: 0, paddingLeft: "1.25rem" }}>
             {validationErrors.map((err, idx) => (
               <li key={idx} style={{ marginBottom: "0.25rem" }}>
@@ -456,7 +317,7 @@ export default function CorePromptAdminPage() {
               </li>
             ))}
           </ul>
-        </div>
+        </Notice>
       )}
 
       <style>{`
@@ -600,190 +461,48 @@ export default function CorePromptAdminPage() {
       </div>
 
       {/* Preview Modal */}
-      {showPreviewModal && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "var(--scrim)",
-            backdropFilter: "blur(4px)",
-            zIndex: 9999,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            padding: "2rem",
-            boxSizing: "border-box",
-          }}
-        >
-          <div
-            style={{
-              width: "100%",
-              maxWidth: 960,
-              maxHeight: "90vh",
-              backgroundColor: "var(--bg-card)",
-              borderRadius: "14px",
-              border: "1px solid var(--border)",
-              display: "flex",
-              flexDirection: "column",
-              overflow: "hidden",
-              boxShadow: "0 24px 60px rgba(15,23,42,0.25)",
-            }}
-          >
-            {/* Modal Header */}
-            <div
-              style={{
-                padding: "1.25rem 1.5rem",
-                borderBottom: "1px solid var(--border)",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <div>
-                <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700, color: "var(--text-primary)" }}>
-                  Preview
-                </h3>
-                <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.8rem", color: "var(--text-secondary)" }}>
-                  What an assistant receives, filled in for a sample business.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowPreviewModal(false)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "var(--text-secondary)",
-                  fontSize: "1.4rem",
-                  cursor: "pointer",
-                  lineHeight: 1,
-                }}
-              >
-                &times;
-              </button>
-            </div>
-
-            {/* Modal Controls */}
-            <div
-              style={{
-                padding: "0.85rem 1.5rem",
-                backgroundColor: "var(--bg-surface)",
-                display: "flex",
-                gap: "1.5rem",
-                alignItems: "center",
-                flexWrap: "wrap",
-                fontSize: "0.85rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                <span style={{ color: "var(--text-secondary)" }}>Business</span>
-                <input
-                  type="text"
-                  value={sampleCompany}
-                  onChange={(e) => setSampleCompany(e.target.value)}
-                  style={{
-                    padding: "0.35rem 0.65rem",
-                    borderRadius: "6px",
-                    border: "1px solid var(--border)",
-                    backgroundColor: "var(--bg-surface)",
-                    color: "var(--text-primary)",
-                    fontSize: "0.85rem",
-                  }}
-                />
-              </div>
-
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                <span style={{ color: "var(--text-secondary)" }}>Assistant type</span>
-                <select
-                  value={sampleRole}
-                  onChange={(e) => setSampleRole(e.target.value)}
-                  style={{
-                    padding: "0.35rem 0.65rem",
-                    borderRadius: "6px",
-                    border: "1px solid var(--border)",
-                    backgroundColor: "var(--bg-surface)",
-                    color: "var(--text-primary)",
-                    fontSize: "0.85rem",
-                  }}
-                >
-                  <option value="hybrid">Sales + Support (Hybrid)</option>
-                  <option value="sales">Sales</option>
-                  <option value="support">Support</option>
-                  <option value="booking">Demo Booking</option>
-                </select>
-              </div>
-
-              <button
-                type="button"
-                onClick={handlePreview}
-                style={{
-                  padding: "0.35rem 0.85rem",
-                  borderRadius: "8px",
-                  border: "none",
-                  backgroundColor: "var(--text-primary)",
-                  color: "var(--bg-card)",
-                  fontSize: "0.8rem",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                Refresh
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div style={{ padding: "1.5rem", overflowY: "auto", flex: 1 }}>
-              <pre
-                style={{
-                  margin: 0,
-                  padding: "1.25rem",
-                  borderRadius: "8px",
-                  backgroundColor: "var(--bg-surface)",
-                  border: "1px solid var(--border)",
-                  color: "var(--text-primary)",
-                  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-                  fontSize: "0.825rem",
-                  lineHeight: 1.55,
-                  whiteSpace: "pre-wrap",
-                  wordBreak: "break-word",
-                }}
-              >
-                {previewOutput}
-              </pre>
-            </div>
-
-            {/* Modal Footer */}
-            <div
-              style={{
-                padding: "1rem 1.5rem",
-                borderTop: "1px solid var(--border)",
-                display: "flex",
-                justifyContent: "flex-end",
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => setShowPreviewModal(false)}
-                style={{
-                  padding: "0.55rem 1.25rem",
-                  borderRadius: "8px",
-                  border: "1px solid var(--border)",
-                  backgroundColor: "transparent",
-                  color: "var(--text-primary)",
-                  fontSize: "0.85rem",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                Close
-              </button>
-            </div>
+      <Dialog open={showPreviewModal} onClose={() => setShowPreviewModal(false)} maxWidth={960}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+          <div>
+            <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700 }}>Preview</h3>
+            <p style={{ margin: "0.25rem 0 0", fontSize: "0.8rem", color: "var(--text-secondary)" }}>
+              What an assistant receives, filled in for a sample business.
+            </p>
           </div>
+          <button type="button" className="ui-close" aria-label="Close" onClick={() => setShowPreviewModal(false)}>
+            &times;
+          </button>
         </div>
-      )}
+
+        <div className="ui-card ui-card--muted" style={{ margin: "1rem 0", padding: "0.75rem 1rem", display: "flex", gap: "1.25rem", alignItems: "center", flexWrap: "wrap", fontSize: "0.85rem" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "var(--text-secondary)" }}>
+            Business
+            <Input type="text" value={sampleCompany} onChange={(e) => setSampleCompany(e.target.value)} style={{ width: 200 }} />
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "var(--text-secondary)" }}>
+            Assistant type
+            <Select value={sampleRole} onChange={(e) => setSampleRole(e.target.value)} style={{ width: "auto" }}>
+              <option value="hybrid">Sales + Support (Hybrid)</option>
+              <option value="sales">Sales</option>
+              <option value="support">Support</option>
+              <option value="booking">Demo Booking</option>
+            </Select>
+          </label>
+          <Button size="sm" onClick={handlePreview}>
+            Refresh
+          </Button>
+        </div>
+
+        <pre className="ui-mono-box" style={{ margin: 0, padding: "1.25rem", fontSize: "0.825rem", lineHeight: 1.55, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+          {previewOutput}
+        </pre>
+
+        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "1rem" }}>
+          <Button variant="secondary" onClick={() => setShowPreviewModal(false)}>
+            Close
+          </Button>
+        </div>
+      </Dialog>
 
       {/* Reset Confirmation Dialog */}
       <ConfirmDialog
@@ -797,6 +516,6 @@ export default function CorePromptAdminPage() {
         onCancel={() => setShowResetDialog(false)}
         onConfirm={handleConfirmReset}
       />
-    </div>
+    </Page>
   );
 }

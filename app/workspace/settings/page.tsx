@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { Spinner } from "../_components/Loader";
+import { Button, Field, Input, Notice, PageHeader } from "../_components/ui";
 import type { UserInfo } from "@/lib/types";
 
 interface UpdateTenantResponse {
@@ -176,21 +177,6 @@ export default function WorkspaceSettingsPage() {
     borderRadius: 18,
     boxShadow: '0 1px 2px rgba(15,23,42,.04), 0 6px 20px rgba(15,23,42,.035)',
   };
-  const label: React.CSSProperties = { display: 'block', marginBottom: 6, fontSize: '0.86rem', fontWeight: 600, color: 'var(--text-primary)' };
-  const hint: React.CSSProperties = { display: 'block', marginTop: 6, fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5 };
-  const input: React.CSSProperties = {
-    width: '100%',
-    boxSizing: 'border-box',
-    padding: '0.72rem 0.9rem',
-    borderRadius: 10,
-    border: '1px solid var(--border)',
-    background: 'var(--bg-card)',
-    color: 'var(--text-primary)',
-    fontSize: '0.9rem',
-    outline: 'none',
-    fontFamily: 'inherit',
-    boxShadow: '0 1px 2px rgba(15,23,42,.04)',
-  };
 
   return (
     <div style={{ width: "100%", maxWidth: 1360, margin: "0 auto", padding: "2rem", boxSizing: "border-box" }}>
@@ -200,29 +186,21 @@ export default function WorkspaceSettingsPage() {
         .ws-plan { display: flex; align-items: center; gap: 1.25rem; padding-left: 1.25rem; border-left: 1px solid var(--border); }
         @media (max-width: 640px) { .ws-plan { border-left: none; padding-left: 0; width: 100%; justify-content: space-between; } .ws-plan-text { text-align: left !important; } }
         .ws-grid > * { min-width: 0; display: flex; flex-direction: column; }
-        .ws-input:focus { border-color: #94a3b8 !important; box-shadow: 0 0 0 3px rgba(15,23,42,.06) !important; }
         @media (max-width: 860px) { .ws-grid { grid-template-columns: minmax(0, 1fr); } }
       `}</style>
 
-      <header style={{ marginBottom: '1.5rem' }}>
-        <h1 style={{ margin: '0 0 0.35rem', fontSize: '1.75rem', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
-          Workspace settings
-        </h1>
-        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
-          Your business name and account details.
-        </p>
-      </header>
+      <div style={{ marginBottom: '1.5rem' }}>
+        <PageHeader title="Workspace settings" description="Your business name and account details." />
+      </div>
 
-      {error && (
-        <div style={{ marginBottom: '1.25rem', padding: '0.8rem 1rem', borderRadius: 12, border: '1px solid rgba(239, 68, 68, 0.25)', background: 'rgba(239, 68, 68, 0.06)', color: 'var(--error)', fontSize: '0.86rem' }}>
-          {error}
-        </div>
-      )}
+      {error && <Notice tone="error" className="ui-mb">{error}</Notice>}
       {success && (
-        <div style={{ marginBottom: '1.25rem', padding: '0.8rem 1rem', borderRadius: 12, border: '1px solid rgba(16, 185, 129, 0.3)', background: 'rgba(16, 185, 129, 0.06)', color: '#047857', fontSize: '0.86rem', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-          Saved. Your workspace is up to date.
-        </div>
+        <Notice tone="success" className="ui-mb">
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            Saved. Your workspace is up to date.
+          </span>
+        </Notice>
       )}
 
       {/* Account + plan */}
@@ -266,23 +244,7 @@ export default function WorkspaceSettingsPage() {
               {planState.text}
             </div>
           </div>
-          <a
-            href="/workspace/billing"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '0.6rem 1.1rem',
-              borderRadius: 10,
-              background: 'var(--ink)',
-              color: '#fff',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              textDecoration: 'none',
-              whiteSpace: 'nowrap',
-              boxShadow: '0 4px 12px rgba(15,23,42,.18)',
-            }}
-          >
+          <a href="/workspace/billing" className="ui-btn ui-btn--primary">
             {sub && (!sub.is_active || sub.subscription_status === 'trial') ? 'See plans' : 'Manage plan'}
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </a>
@@ -298,42 +260,25 @@ export default function WorkspaceSettingsPage() {
               How your business appears to you and your visitors.
             </p>
 
-            <label htmlFor="companyNameInput" style={label}>Business name</label>
-            <input
-              id="companyNameInput"
-              className="ws-input"
-              type="text"
-              value={companyName}
-              onChange={(e) => setCompanyName(e.target.value)}
-              placeholder="e.g. Acme Corporation"
-              maxLength={200}
-              required
-              style={input}
-            />
-            <span style={hint}>Shown across your dashboard and in your assistant&apos;s greeting.</span>
+            <Field plain label="Business name" hint="Shown across your dashboard and in your assistant's greeting.">
+              <Input
+                id="companyNameInput"
+                className="ui-input--lg"
+                type="text"
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+                placeholder="e.g. Acme Corporation"
+                maxLength={200}
+                required
+              />
+            </Field>
 
             <div style={{ minHeight: '1.5rem' }} />
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12, marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
               {isFormChanged && !submitting && <span style={{ marginRight: 'auto', fontSize: '0.8rem', fontWeight: 600, color: '#b45309' }}>Unsaved changes</span>}
-              <button
-                type="submit"
-                disabled={!canSave}
-                style={{
-                  padding: '0.65rem 1.3rem',
-                  borderRadius: 10,
-                  border: 'none',
-                  background: canSave ? 'var(--ink)' : 'var(--bg-hover)',
-                  color: canSave ? '#fff' : 'var(--text-muted)',
-                  fontWeight: 600,
-                  fontSize: '0.88rem',
-                  fontFamily: 'inherit',
-                  cursor: canSave ? 'pointer' : 'not-allowed',
-                  boxShadow: canSave ? '0 4px 12px rgba(15,23,42,.18)' : 'none',
-                  transition: 'all 0.2s ease',
-                }}
-              >
+              <Button type="submit" disabled={!canSave} variant={canSave ? 'primary' : 'muted'}>
                 {submitting ? 'Saving…' : 'Save changes'}
-              </button>
+              </Button>
             </div>
           </form>
         </section>
@@ -366,26 +311,14 @@ export default function WorkspaceSettingsPage() {
           <div style={{ minHeight: '1.5rem' }} />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12, marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid var(--border)', minHeight: 44 }}>
             {user?.auth_provider !== 'google' && (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
                 onClick={sendPasswordReset}
                 disabled={resetState === 'sending' || resetState === 'sent'}
-                style={{
-                  padding: '0.55rem 1rem',
-                  borderRadius: 10,
-                  border: '1px solid var(--border)',
-                  background: 'var(--bg-card)',
-                  color: resetState === 'sent' ? '#047857' : 'var(--text-primary)',
-                  fontSize: '0.84rem',
-                  fontWeight: 600,
-                  fontFamily: 'inherit',
-                  cursor: resetState === 'sending' || resetState === 'sent' ? 'default' : 'pointer',
-                  boxShadow: '0 1px 2px rgba(15,23,42,.05)',
-                  whiteSpace: 'nowrap',
-                }}
+                className={resetState === 'sent' ? 'ui-btn--done' : undefined}
               >
                 {resetState === 'sending' ? 'Sending…' : resetState === 'sent' ? '✓ Email sent' : 'Change password'}
-              </button>
+              </Button>
             )}
           </div>
         </section>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { SkeletonBlock } from "../../_components/Loader";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
+import { Badge, Button, Card, Checkbox, Dialog, Field, Input, Notice, Page, PageHeader, Select, Textarea } from "../../_components/ui";
 import type { Plan } from "@/lib/types";
 
 // Feature switches the platform checks (others can still be listed as text).
@@ -74,51 +75,12 @@ function customerImpact(before: Plan, after: Omit<Plan, "id">): string[] {
   return out;
 }
 
-const card: React.CSSProperties = {
-  border: "1px solid var(--border)",
-  borderRadius: 14,
-  background: "var(--bg-card)",
-};
-const labelStyle: React.CSSProperties = {
-  display: "block",
-  fontSize: "0.72rem",
-  fontWeight: 700,
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
-  color: "var(--text-muted)",
-  marginBottom: "0.35rem",
-};
-const inputStyle: React.CSSProperties = {
-  width: "100%",
-  padding: "0.55rem 0.75rem",
-  fontSize: "0.875rem",
-  borderRadius: 8,
-  border: "1px solid var(--border)",
-  background: "var(--bg)",
-  color: "var(--text-primary)",
-  boxSizing: "border-box",
-};
-
-function Badge({ children, tone }: { children: React.ReactNode; tone: "green" | "grey" | "amber" }) {
-  const colors = {
-    green: { c: "#059669", bg: "rgba(16,185,129,.12)" },
-    grey: { c: "var(--text-muted)", bg: "var(--bg-surface)" },
-    amber: { c: "#b45309", bg: "rgba(245,158,11,.14)" },
-  }[tone];
-  return (
-    <span style={{ fontSize: "0.7rem", fontWeight: 650, padding: "2px 9px", borderRadius: 999, color: colors.c, background: colors.bg, whiteSpace: "nowrap" }}>
-      {children}
-    </span>
-  );
-}
 
 function NumberField({ label, value, onChange, hint }: { label: string; value: number; onChange: (n: number) => void; hint?: string }) {
   return (
-    <div>
-      <label style={labelStyle}>{label}</label>
-      <input type="number" value={value} onChange={(e) => onChange(Number(e.target.value))} style={inputStyle} />
-      {hint && <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: 4 }}>{hint}</div>}
-    </div>
+    <Field label={label} hint={hint}>
+      <Input type="number" value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </Field>
   );
 }
 
@@ -208,42 +170,44 @@ export default function PlansAdminPage() {
     setEditing({ ...editing, features: Array.from(set) });
   }
 
+  const editingCount = plans?.find((x) => x.id === editing?.id)?.customer_count ?? 0;
+
   return (
-    <div style={{ width: "100%", padding: "1.5rem 2rem", boxSizing: "border-box", maxWidth: 1400, margin: "0 auto", display: "flex", flexDirection: "column", gap: "1rem", color: "var(--text-primary)", fontFamily: "'Inter', sans-serif" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem" }}>
-        <div>
-          <div style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.08em", color: "var(--text-muted)", textTransform: "uppercase", marginBottom: "0.3rem" }}>Platform</div>
-          <h1 style={{ fontSize: "1.75rem", fontWeight: 700, margin: 0, letterSpacing: "-0.02em" }}>Packages</h1>
-          <p style={{ margin: "0.3rem 0 0", fontSize: "0.9rem", color: "var(--text-secondary)", maxWidth: 820, lineHeight: 1.5 }}>
+    <Page>
+      <PageHeader
+        eyebrow="Platform"
+        title="Packages"
+        description={
+          <>
             Prices, limits and features of each plan. Customers see the packages marked “On Plans page”. New sign-ups get the
             package marked “Free trial” for its trial days.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            setFormError("");
-            setEditing({ ...EMPTY_PLAN, features: [...EMPTY_PLAN.features] });
-          }}
-          style={{ padding: "0.6rem 1.1rem", borderRadius: 10, border: "none", background: "var(--ink)", color: "#fff", fontWeight: 600, fontSize: "0.85rem", cursor: "pointer" }}
-        >
-          New package
-        </button>
-      </div>
+          </>
+        }
+        actions={
+          <Button
+            onClick={() => {
+              setFormError("");
+              setEditing({ ...EMPTY_PLAN, features: [...EMPTY_PLAN.features] });
+            }}
+          >
+            New package
+          </Button>
+        }
+      />
 
-      {notice && <div style={{ ...card, padding: "0.7rem 1rem", fontSize: "0.85rem", color: "#059669" }}>{notice}</div>}
-      {error && <div style={{ ...card, padding: "0.7rem 1rem", fontSize: "0.85rem", color: "#dc2626" }}>{error}</div>}
+      {notice && <Notice tone="success">{notice}</Notice>}
+      {error && <Notice tone="error">{error}</Notice>}
 
       {!plans && !error && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 14 }}>
+        <div className="ui-grid-cards">
           {[0, 1, 2].map((i) => <SkeletonBlock key={i} height={320} radius={14} />)}
         </div>
       )}
 
       {plans && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 14 }}>
+        <div className="ui-grid-cards">
           {plans.map((p) => (
-            <div key={p.id} style={{ ...card, padding: "1.1rem 1.2rem", display: "flex", flexDirection: "column", gap: "0.8rem", opacity: p.is_active ? 1 : 0.75 }}>
+            <Card key={p.id} style={{ display: "flex", flexDirection: "column", gap: "0.8rem", opacity: p.is_active ? 1 : 0.75 }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
                 <div>
                   <div style={{ fontSize: "1.05rem", fontWeight: 650 }}>{p.name}</div>
@@ -275,113 +239,96 @@ export default function PlansAdminPage() {
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {p.features.map((f) => (
-                  <span key={f} style={{ fontSize: "0.72rem", padding: "2px 8px", borderRadius: 6, border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
-                    {FEATURE_LABEL[f] ?? f}
-                  </span>
+                  <span key={f} className="ui-chip">{FEATURE_LABEL[f] ?? f}</span>
                 ))}
               </div>
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                block
+                style={{ marginTop: "auto" }}
                 onClick={() => {
                   setFormError("");
                   setEditing({ ...p, description: p.description ?? "", features: [...p.features] });
                 }}
-                style={{ marginTop: "auto", padding: "0.55rem", borderRadius: 9, border: "1px solid var(--border)", background: "var(--bg-card)", color: "var(--text-primary)", fontWeight: 600, fontSize: "0.84rem", cursor: "pointer" }}
               >
                 Edit
-              </button>
-            </div>
+              </Button>
+            </Card>
           ))}
         </div>
       )}
 
-      {editing && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={() => !saving && setEditing(null)}
-          style={{ position: "fixed", inset: 0, background: "var(--scrim)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 60 }}
-        >
-          <form
-            onSubmit={requestSave}
-            onClick={(e) => e.stopPropagation()}
-            style={{ ...card, width: "100%", maxWidth: 640, maxHeight: "90vh", overflowY: "auto", padding: "1.4rem", display: "grid", gap: "0.9rem", boxShadow: "0 24px 60px rgba(0,0,0,.25)" }}
-          >
+      <Dialog open={Boolean(editing)} onClose={() => !saving && setEditing(null)}>
+        {editing && (
+          <form onSubmit={requestSave} style={{ display: "grid", gap: "0.9rem" }}>
             <div style={{ fontSize: "1.15rem", fontWeight: 700 }}>{editing.id ? `Edit ${editing.name}` : "New package"}</div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "0.75rem" }}>
-              <div>
-                <label style={labelStyle}>Name</label>
-                <input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} style={inputStyle} />
-              </div>
-              <div>
-                <label style={labelStyle}>Short id</label>
-                <input
+            <div className="ui-grid-2" style={{ gridTemplateColumns: "2fr 1fr" }}>
+              <Field label="Name">
+                <Input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
+              </Field>
+              <Field label="Short id">
+                <Input
                   value={editing.slug}
                   disabled={Boolean(editing.id)}
                   onChange={(e) => setEditing({ ...editing, slug: e.target.value })}
                   placeholder="e.g. pro"
-                  style={{ ...inputStyle, opacity: editing.id ? 0.6 : 1 }}
                 />
-              </div>
+              </Field>
             </div>
-            <div>
-              <label style={labelStyle}>Description</label>
-              <textarea value={editing.description ?? ""} rows={2} onChange={(e) => setEditing({ ...editing, description: e.target.value })} style={{ ...inputStyle, resize: "vertical" }} />
-            </div>
+            <Field label="Description">
+              <Textarea value={editing.description ?? ""} rows={2} onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
+            </Field>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+            <div className="ui-grid-2">
               <NumberField label="Price (₹)" value={editing.price_inr} onChange={(n) => setEditing({ ...editing, price_inr: n })} />
-              <div>
-                <label style={labelStyle}>Billing</label>
-                <select value={editing.billing_cycle} onChange={(e) => setEditing({ ...editing, billing_cycle: e.target.value })} style={inputStyle}>
+              <Field label="Billing">
+                <Select value={editing.billing_cycle} onChange={(e) => setEditing({ ...editing, billing_cycle: e.target.value })}>
                   <option value="monthly">Monthly</option>
                   <option value="yearly">Yearly</option>
                   <option value="trial">Trial only</option>
-                </select>
-              </div>
+                </Select>
+              </Field>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+            <div className="ui-grid-2">
               <NumberField label="Chat messages a month" value={editing.max_monthly_messages} hint="-1 = unlimited" onChange={(n) => setEditing({ ...editing, max_monthly_messages: n })} />
               <NumberField label="Knowledge files" value={editing.max_kb_files} hint="-1 = unlimited" onChange={(n) => setEditing({ ...editing, max_kb_files: n })} />
               <NumberField label="Shop products in chat" value={editing.max_products} hint="-1 = all (up to 2,000)" onChange={(n) => setEditing({ ...editing, max_products: n })} />
               <NumberField label="AI helper uses a day" value={editing.ai_helper_daily_limit} hint="Suggest, AI improve, rule writer… -1 = unlimited" onChange={(n) => setEditing({ ...editing, ai_helper_daily_limit: n })} />
             </div>
 
-            <div style={{ ...card, padding: "0.8rem 0.9rem", display: "grid", gap: "0.6rem", background: "var(--bg-surface)" }}>
-              <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: "0.86rem", cursor: "pointer" }}>
-                <input type="checkbox" checked={editing.is_active} onChange={(e) => setEditing({ ...editing, is_active: e.target.checked })} />
-                <span>
-                  <strong>Show on the Plans page</strong>
-                  <span style={{ display: "block", fontSize: "0.76rem", color: "var(--text-muted)" }}>Hidden packages stay valid for customers already on them.</span>
-                </span>
-              </label>
-              <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: "0.86rem", cursor: "pointer" }}>
-                <input type="checkbox" checked={editing.is_default_trial} onChange={(e) => setEditing({ ...editing, is_default_trial: e.target.checked })} />
-                <span>
-                  <strong>Free trial for new sign-ups</strong>
-                  <span style={{ display: "block", fontSize: "0.76rem", color: "var(--text-muted)" }}>New accounts start on this package for free. Only one package can be the trial.</span>
-                </span>
-              </label>
+            <Card muted style={{ padding: "0.8rem 0.9rem", display: "grid", gap: "0.6rem" }}>
+              <Checkbox
+                checked={editing.is_active}
+                onChange={(e) => setEditing({ ...editing, is_active: e.target.checked })}
+                label={<strong>Show on the Plans page</strong>}
+                note="Hidden packages stay valid for customers already on them."
+              />
+              <Checkbox
+                checked={editing.is_default_trial}
+                onChange={(e) => setEditing({ ...editing, is_default_trial: e.target.checked })}
+                label={<strong>Free trial for new sign-ups</strong>}
+                note="New accounts start on this package for free. Only one package can be the trial."
+              />
               {editing.is_default_trial && (
                 <div style={{ maxWidth: 220 }}>
                   <NumberField label="Free days" value={editing.trial_days} onChange={(n) => setEditing({ ...editing, trial_days: n })} />
                 </div>
               )}
-            </div>
+            </Card>
 
             <div>
-              <label style={labelStyle}>Features</label>
+              <span className="ui-label">Features</span>
               <div style={{ display: "grid", gap: 6 }}>
                 {FEATURES.map((f) => (
-                  <label key={f.code} style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: "0.86rem", cursor: "pointer" }}>
-                    <input type="checkbox" checked={editing.features.includes(f.code)} onChange={(e) => toggleFeature(f.code, e.target.checked)} />
-                    <span>
-                      {f.label}
-                      {f.note && <span style={{ display: "block", fontSize: "0.74rem", color: "var(--text-muted)" }}>{f.note}</span>}
-                    </span>
-                  </label>
+                  <Checkbox
+                    key={f.code}
+                    checked={editing.features.includes(f.code)}
+                    onChange={(e) => toggleFeature(f.code, e.target.checked)}
+                    label={f.label}
+                    note={f.note || undefined}
+                  />
                 ))}
               </div>
             </div>
@@ -389,25 +336,22 @@ export default function PlansAdminPage() {
             {formError && <div style={{ fontSize: "0.84rem", color: "#dc2626" }}>{formError}</div>}
 
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.6rem", borderTop: "1px solid var(--border)", paddingTop: "0.9rem" }}>
-              <button type="button" disabled={saving} onClick={() => setEditing(null)} style={{ padding: "0.55rem 1rem", borderRadius: 9, border: "1px solid var(--border)", background: "var(--bg-card)", color: "var(--text-primary)", fontWeight: 600, cursor: "pointer" }}>
+              <Button variant="secondary" disabled={saving} onClick={() => setEditing(null)}>
                 Cancel
-              </button>
-              <button type="submit" disabled={saving} style={{ padding: "0.55rem 1.2rem", borderRadius: 9, border: "none", background: "var(--ink)", color: "#fff", fontWeight: 600, cursor: saving ? "wait" : "pointer", opacity: saving ? 0.7 : 1 }}>
+              </Button>
+              <Button type="submit" disabled={saving}>
                 {saving ? "Saving…" : "Save"}
-              </button>
+              </Button>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </Dialog>
 
       <ConfirmDialog
         open={Boolean(impact && editing)}
         tone="warning"
         eyebrow="Affects current customers"
-        title={(() => {
-          const n = plans?.find((x) => x.id === editing?.id)?.customer_count ?? 0;
-          return `Change ${editing?.name ?? "this package"} for ${n} ${n === 1 ? "customer" : "customers"}?`;
-        })()}
+        title={`Change ${editing?.name ?? "this package"} for ${editingCount} ${editingCount === 1 ? "customer" : "customers"}?`}
         description="These changes apply to everyone already on this package:"
         confirmLabel="Save changes"
         busy={saving}
@@ -418,6 +362,6 @@ export default function PlansAdminPage() {
           {(impact ?? []).map((line) => <li key={line}>{line}</li>)}
         </ul>
       </ConfirmDialog>
-    </div>
+    </Page>
   );
 }

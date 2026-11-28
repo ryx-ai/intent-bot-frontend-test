@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { SkeletonBlock } from "../../_components/Loader";
+import { Card, Notice, Page, PageHeader, StatTile } from "../../_components/ui";
 
 interface FeatureUsage {
   calls: number;
@@ -44,6 +45,7 @@ const FEATURE_LABELS: Record<string, string> = {
   slide_tagging: "Reading PDF pages",
   starter_questions: "Suggested questions",
   prompt_summary: "Business summary",
+  prompt_builder: "Generate instructions",
   rule_writer: "Rule writer",
   metric_writer: "Tracking writer",
 };
@@ -64,32 +66,9 @@ function rupees(n: number) {
   return `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-const card: React.CSSProperties = {
-  border: "1px solid var(--border)",
-  borderRadius: 14,
-  background: "var(--bg-card)",
-  padding: "1rem 1.1rem",
-};
-
-const th: React.CSSProperties = {
-  textAlign: "left",
-  fontSize: "0.72rem",
-  fontWeight: 700,
-  letterSpacing: "0.05em",
-  textTransform: "uppercase",
-  color: "var(--text-muted)",
-  padding: "0.6rem 0.75rem",
-  borderBottom: "1px solid var(--border)",
-  whiteSpace: "nowrap",
-};
-
-const td: React.CSSProperties = {
-  padding: "0.65rem 0.75rem",
-  borderBottom: "1px solid var(--border)",
-  fontSize: "0.86rem",
-  color: "var(--text-primary)",
-  whiteSpace: "nowrap",
-};
+function cachedShare(input: number, cached: number) {
+  return input ? `${Math.round((cached / input) * 100)}%` : "—";
+}
 
 export default function AiUsagePage() {
   const [days, setDays] = useState(30);
@@ -125,59 +104,30 @@ export default function AiUsagePage() {
     },
     { replies: 0, input: 0, cached: 0, output: 0 }
   );
-  const cachedShare = totals && totals.input ? Math.round((totals.cached / totals.input) * 100) : 0;
 
   return (
-    <div
-      style={{
-        width: "100%",
-        padding: "1.5rem 2rem",
-        boxSizing: "border-box",
-        maxWidth: 1400,
-        margin: "0 auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: "1rem",
-        color: "var(--text-primary)",
-        fontFamily: "'Inter', sans-serif",
-      }}
-    >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem" }}>
-        <div>
-          <div style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.08em", color: "var(--text-muted)", textTransform: "uppercase", marginBottom: "0.3rem" }}>
-            Platform
+    <Page>
+      <PageHeader
+        eyebrow="Platform"
+        title="AI usage"
+        description={
+          <>
+            Tokens each workspace used and what they cost. Owners&apos; test chats are not counted. Prices are Azure&apos;s list
+            prices; rupees at ₹{data?.usd_to_inr ?? 88} per dollar.
+          </>
+        }
+        actions={
+          <div className="ui-segmented">
+            {PERIODS.map((p) => (
+              <button key={p} type="button" className={days === p ? "is-active" : undefined} onClick={() => setDays(p)}>
+                {p} days
+              </button>
+            ))}
           </div>
-          <h1 style={{ fontSize: "1.75rem", fontWeight: 700, margin: 0, letterSpacing: "-0.02em" }}>AI usage</h1>
-          <p style={{ margin: "0.3rem 0 0 0", fontSize: "0.9rem", color: "var(--text-secondary)", maxWidth: 820, lineHeight: 1.5 }}>
-            Tokens each workspace used and what they cost. Owners&apos; test chats are not counted.
-            Prices are Azure&apos;s list prices; rupees at ₹{data?.usd_to_inr ?? 88} per dollar.
-          </p>
-        </div>
-        <div style={{ display: "inline-flex", border: "1px solid var(--border)", borderRadius: 10, overflow: "hidden" }}>
-          {PERIODS.map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => setDays(p)}
-              style={{
-                padding: "0.45rem 0.9rem",
-                border: "none",
-                cursor: "pointer",
-                fontSize: "0.82rem",
-                fontWeight: 600,
-                background: days === p ? "var(--accent)" : "var(--bg-card)",
-                color: days === p ? "var(--bg)" : "var(--text-secondary)",
-              }}
-            >
-              {p} days
-            </button>
-          ))}
-        </div>
-      </div>
+        }
+      />
 
-      {error && (
-        <div style={{ ...card, color: "#dc2626", borderColor: "color-mix(in srgb, #dc2626 35%, var(--border))" }}>{error}</div>
-      )}
+      {error && <Notice tone="error">{error}</Notice>}
 
       {!data && !error && (
         <div style={{ display: "grid", gap: 12 }}>
@@ -188,37 +138,37 @@ export default function AiUsagePage() {
 
       {data && totals && (
         <>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>
-            {[
-              { label: "Total cost", value: rupees(data.total_cost_inr), sub: dollars(data.total_cost_usd) },
-              { label: "Chat replies", value: num(totals.replies), sub: totals.replies ? `${rupees(data.total_cost_inr / totals.replies)} per reply, all costs included` : "—" },
-              { label: "Tokens sent", value: num(totals.input), sub: `${cachedShare}% at the cached (discounted) price` },
-              { label: "Tokens written", value: num(totals.output), sub: "AI replies and labels" },
-            ].map((k) => (
-              <div key={k.label} style={card}>
-                <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text-muted)" }}>{k.label}</div>
-                <div style={{ fontSize: "1.45rem", fontWeight: 700, marginTop: 4, letterSpacing: "-0.01em" }}>{k.value}</div>
-                <div style={{ fontSize: "0.76rem", color: "var(--text-secondary)", marginTop: 2 }}>{k.sub}</div>
-              </div>
-            ))}
+          <div className="ui-grid-stats">
+            <StatTile label="Total cost" value={rupees(data.total_cost_inr)} sub={dollars(data.total_cost_usd)} />
+            <StatTile
+              label="Chat replies"
+              value={num(totals.replies)}
+              sub={totals.replies ? `${rupees(data.total_cost_inr / totals.replies)} per reply, all costs included` : "—"}
+            />
+            <StatTile
+              label="Tokens sent"
+              value={num(totals.input)}
+              sub={`${totals.input ? Math.round((totals.cached / totals.input) * 100) : 0}% at the cached (discounted) price`}
+            />
+            <StatTile label="Tokens written" value={num(totals.output)} sub="AI replies and labels" />
           </div>
 
-          <div style={{ ...card, padding: 0, overflowX: "auto" }}>
+          <Card flush style={{ overflowX: "auto" }}>
             {data.tenants.length === 0 ? (
               <div style={{ padding: "1.5rem", color: "var(--text-secondary)", fontSize: "0.9rem" }}>
                 No AI usage recorded in the last {data.days} days yet. Usage is recorded from this update onwards.
               </div>
             ) : (
-              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <table className="ui-table">
                 <thead>
                   <tr>
-                    <th style={th}>Workspace</th>
-                    <th style={{ ...th, textAlign: "right" }}>Chat replies</th>
-                    <th style={{ ...th, textAlign: "right" }}>Tokens sent</th>
-                    <th style={{ ...th, textAlign: "right" }}>Cached</th>
-                    <th style={{ ...th, textAlign: "right" }}>Tokens written</th>
-                    <th style={{ ...th, textAlign: "right" }}>Per reply</th>
-                    <th style={{ ...th, textAlign: "right" }}>Cost</th>
+                    <th>Workspace</th>
+                    <th className="ui-num">Chat replies</th>
+                    <th className="ui-num">Tokens sent</th>
+                    <th className="ui-num">Cached</th>
+                    <th className="ui-num">Tokens written</th>
+                    <th className="ui-num">Per reply</th>
+                    <th className="ui-num">Cost</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -230,37 +180,33 @@ export default function AiUsagePage() {
                           onClick={() => setOpen(isOpen ? "none" : t.tenant_id)}
                           style={{ cursor: "pointer", background: isOpen ? "var(--bg-surface)" : undefined }}
                         >
-                          <td style={td}>
+                          <td>
                             <span style={{ display: "inline-block", width: 14, color: "var(--text-muted)" }}>{isOpen ? "▾" : "▸"}</span>
                             <span style={{ fontWeight: 600 }}>{t.name}</span>
                             {t.slug && <span style={{ color: "var(--text-muted)", fontSize: "0.78rem", marginLeft: 8 }}>{t.slug}</span>}
                           </td>
-                          <td style={{ ...td, textAlign: "right" }}>{num(t.chat_replies)}</td>
-                          <td style={{ ...td, textAlign: "right" }}>{num(t.input_tokens)}</td>
-                          <td style={{ ...td, textAlign: "right" }}>
-                            {t.input_tokens ? `${Math.round((t.cached_input_tokens / t.input_tokens) * 100)}%` : "—"}
-                          </td>
-                          <td style={{ ...td, textAlign: "right" }}>{num(t.output_tokens)}</td>
-                          <td style={{ ...td, textAlign: "right" }}>{t.cost_per_reply_inr != null ? rupees(t.cost_per_reply_inr) : "—"}</td>
-                          <td style={{ ...td, textAlign: "right", fontWeight: 700 }}>{rupees(t.cost_inr)}</td>
+                          <td className="ui-num">{num(t.chat_replies)}</td>
+                          <td className="ui-num">{num(t.input_tokens)}</td>
+                          <td className="ui-num">{cachedShare(t.input_tokens, t.cached_input_tokens)}</td>
+                          <td className="ui-num">{num(t.output_tokens)}</td>
+                          <td className="ui-num">{t.cost_per_reply_inr != null ? rupees(t.cost_per_reply_inr) : "—"}</td>
+                          <td className="ui-num" style={{ fontWeight: 700 }}>{rupees(t.cost_inr)}</td>
                         </tr>
                         {isOpen &&
                           Object.entries(t.features)
                             .sort((a, b) => b[1].cost_usd - a[1].cost_usd)
                             .map(([f, u]) => (
-                              <tr key={f} style={{ background: "var(--bg-surface)" }}>
-                                <td style={{ ...td, paddingLeft: "2.2rem", color: "var(--text-secondary)" }}>
+                              <tr key={f} className="ui-table__sub">
+                                <td style={{ paddingLeft: "2.2rem" }}>
                                   {FEATURE_LABELS[f] ?? f}
                                   <span style={{ color: "var(--text-muted)", fontSize: "0.76rem", marginLeft: 8 }}>{num(u.calls)} calls</span>
                                 </td>
-                                <td style={td} />
-                                <td style={{ ...td, textAlign: "right", color: "var(--text-secondary)" }}>{num(u.input_tokens)}</td>
-                                <td style={{ ...td, textAlign: "right", color: "var(--text-secondary)" }}>
-                                  {u.input_tokens ? `${Math.round((u.cached_input_tokens / u.input_tokens) * 100)}%` : "—"}
-                                </td>
-                                <td style={{ ...td, textAlign: "right", color: "var(--text-secondary)" }}>{num(u.output_tokens)}</td>
-                                <td style={td} />
-                                <td style={{ ...td, textAlign: "right", color: "var(--text-secondary)" }}>{rupees(u.cost_inr)}</td>
+                                <td />
+                                <td className="ui-num">{num(u.input_tokens)}</td>
+                                <td className="ui-num">{cachedShare(u.input_tokens, u.cached_input_tokens)}</td>
+                                <td className="ui-num">{num(u.output_tokens)}</td>
+                                <td />
+                                <td className="ui-num">{rupees(u.cost_inr)}</td>
                               </tr>
                             ))}
                       </Fragment>
@@ -269,9 +215,9 @@ export default function AiUsagePage() {
                 </tbody>
               </table>
             )}
-          </div>
+          </Card>
         </>
       )}
-    </div>
+    </Page>
   );
 }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import { api, ApiError } from "@/lib/api";
 import { SkeletonBlock } from "../../_components/Loader";
+import { Badge, Button, Card, Field, Input, Notice, Page, PageHeader } from "../../_components/ui";
 
 interface Status {
   required: boolean;
@@ -12,44 +13,6 @@ interface Status {
   done_this_session: boolean;
   recovery_codes_left: number;
 }
-
-const card: React.CSSProperties = {
-  border: "1px solid var(--border)",
-  borderRadius: 14,
-  background: "var(--bg-card)",
-  padding: "1.3rem 1.4rem",
-};
-const primaryBtn: React.CSSProperties = {
-  padding: "0.65rem 1.2rem",
-  borderRadius: 10,
-  border: "none",
-  background: "var(--ink)",
-  color: "#fff",
-  fontWeight: 600,
-  fontSize: "0.88rem",
-  cursor: "pointer",
-};
-const secondaryBtn: React.CSSProperties = {
-  padding: "0.6rem 1.1rem",
-  borderRadius: 10,
-  border: "1px solid var(--border)",
-  background: "var(--bg-card)",
-  color: "var(--text-primary)",
-  fontWeight: 600,
-  fontSize: "0.85rem",
-  cursor: "pointer",
-};
-const codeInput: React.CSSProperties = {
-  width: 180,
-  padding: "0.6rem 0.8rem",
-  fontSize: "1.3rem",
-  letterSpacing: "0.35em",
-  textAlign: "center",
-  borderRadius: 10,
-  border: "1px solid var(--border)",
-  background: "var(--bg)",
-  color: "var(--text-primary)",
-};
 
 function errorText(err: unknown, fallback: string) {
   return err instanceof ApiError && typeof err.detail === "string" ? err.detail : fallback;
@@ -59,7 +22,7 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
   const [copied, setCopied] = useState(false);
   const text = codes.join("\n");
   return (
-    <div style={{ ...card, borderColor: "color-mix(in srgb, #f59e0b 45%, var(--border))", display: "grid", gap: "0.8rem" }}>
+    <Card className="ui-card--warning" style={{ display: "grid", gap: "0.8rem", padding: "1.3rem 1.4rem" }}>
       <div>
         <div style={{ fontWeight: 700, fontSize: "1rem" }}>Save your recovery codes</div>
         <p style={{ margin: "0.3rem 0 0", fontSize: "0.86rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
@@ -67,22 +30,15 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
           They won&apos;t be shown again.
         </p>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, max-content)", gap: "0.45rem 2rem", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "1rem", padding: "0.9rem 1rem", borderRadius: 10, background: "var(--bg-surface)", border: "1px solid var(--border)", color: "var(--text-primary)" }}>
+      <div className="ui-mono-box" style={{ display: "grid", gridTemplateColumns: "repeat(2, max-content)", gap: "0.45rem 2rem", fontSize: "1rem", padding: "0.9rem 1rem" }}>
         {codes.map((c) => <span key={c}>{c}</span>)}
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button
-          type="button"
-          style={secondaryBtn}
-          onClick={() => {
-            void navigator.clipboard.writeText(text).then(() => setCopied(true));
-          }}
-        >
+        <Button variant="secondary" onClick={() => void navigator.clipboard.writeText(text).then(() => setCopied(true))}>
           {copied ? "Copied" : "Copy codes"}
-        </button>
-        <button
-          type="button"
-          style={secondaryBtn}
+        </Button>
+        <Button
+          variant="secondary"
           onClick={() => {
             const blob = new Blob([`Ferry by RYX AI - recovery codes\n\n${text}\n`], { type: "text/plain" });
             const a = document.createElement("a");
@@ -93,9 +49,9 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
           }}
         >
           Download
-        </button>
+        </Button>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -175,31 +131,31 @@ export default function SecurityPage() {
   const mustSetUp = status && status.required && !status.enabled;
 
   return (
-    <div style={{ width: "100%", padding: "1.5rem 2rem", boxSizing: "border-box", maxWidth: 900, margin: "0 auto", display: "flex", flexDirection: "column", gap: "1rem", color: "var(--text-primary)", fontFamily: "'Inter', sans-serif" }}>
-      <div>
-        <div style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.08em", color: "var(--text-muted)", textTransform: "uppercase", marginBottom: "0.3rem" }}>Platform</div>
-        <h1 style={{ fontSize: "1.75rem", fontWeight: 700, margin: 0, letterSpacing: "-0.02em" }}>Security</h1>
-        <p style={{ margin: "0.3rem 0 0", fontSize: "0.9rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
-          Two-step sign-in: after your password, you also type a code from an authenticator app on your phone. A stolen
-          password alone can&apos;t get into the platform admin.
-        </p>
-      </div>
+    <Page narrow>
+      <PageHeader
+        eyebrow="Platform"
+        title="Security"
+        description={
+          <>
+            Two-step sign-in: after your password, you also type a code from an authenticator app on your phone. A stolen
+            password alone can&apos;t get into the platform admin.
+          </>
+        }
+      />
 
       {mustSetUp && !setup && !recoveryCodes && (
-        <div style={{ ...card, borderColor: "color-mix(in srgb, #f59e0b 45%, var(--border))", fontSize: "0.88rem", lineHeight: 1.5 }}>
+        <Notice tone="warning">
           <strong>Set this up to continue.</strong> Platform admins need two-step sign-in before they can use the admin pages.
-        </div>
+        </Notice>
       )}
 
-      {error && <div style={{ ...card, padding: "0.75rem 1rem", color: "#dc2626", fontSize: "0.86rem" }}>{error}</div>}
+      {error && <Notice tone="error">{error}</Notice>}
 
       {recoveryCodes && (
         <>
           <RecoveryCodes codes={recoveryCodes} />
           <div>
-            <button type="button" style={primaryBtn} onClick={() => router.push("/workspace/admin/tenants")}>
-              I&apos;ve saved them, continue
-            </button>
+            <Button onClick={() => router.push("/workspace/admin/tenants")}>I&apos;ve saved them, continue</Button>
           </div>
         </>
       )}
@@ -207,19 +163,15 @@ export default function SecurityPage() {
       {!status && !error && <SkeletonBlock height={160} radius={14} />}
 
       {status && !recoveryCodes && (
-        <div style={{ ...card, display: "grid", gap: "1rem" }}>
+        <Card style={{ display: "grid", gap: "1rem", padding: "1.3rem 1.4rem" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
             <div>
               <div style={{ fontWeight: 700, fontSize: "1rem" }}>Two-step sign-in</div>
               <div style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginTop: 2 }}>
-                {status.enabled
-                  ? `On. ${status.recovery_codes_left} of 8 recovery codes left.`
-                  : "Not set up yet."}
+                {status.enabled ? `On. ${status.recovery_codes_left} of 8 recovery codes left.` : "Not set up yet."}
               </div>
             </div>
-            <span style={{ fontSize: "0.75rem", fontWeight: 650, padding: "3px 10px", borderRadius: 999, color: status.enabled ? "#059669" : "#b45309", background: status.enabled ? "rgba(16,185,129,.12)" : "rgba(245,158,11,.14)" }}>
-              {status.enabled ? "On" : "Off"}
-            </span>
+            <Badge tone={status.enabled ? "green" : "amber"}>{status.enabled ? "On" : "Off"}</Badge>
           </div>
 
           {!status.enabled && !setup && (
@@ -229,9 +181,9 @@ export default function SecurityPage() {
                 <li>Scan the QR code we show you.</li>
                 <li>Type the 6-digit code from the app to finish.</li>
               </ol>
-              <button type="button" style={primaryBtn} disabled={busy} onClick={() => void startSetup()}>
+              <Button disabled={busy} onClick={() => void startSetup()}>
                 {busy ? "Starting…" : "Set up two-step sign-in"}
-              </button>
+              </Button>
             </div>
           )}
 
@@ -242,13 +194,13 @@ export default function SecurityPage() {
               <div style={{ display: "grid", gap: "0.8rem" }}>
                 <div style={{ fontSize: "0.88rem", color: "var(--text-secondary)", lineHeight: 1.55 }}>
                   Scan this with your authenticator app. Can&apos;t scan? Add an account by hand with this key:
-                  <div style={{ marginTop: 6, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "0.85rem", wordBreak: "break-all", padding: "0.5rem 0.7rem", borderRadius: 8, background: "var(--bg-surface)", border: "1px solid var(--border)", color: "var(--text-primary)" }}>
+                  <div className="ui-mono-box" style={{ marginTop: 6, wordBreak: "break-all" }}>
                     {setup.secret.replace(/(.{4})/g, "$1 ").trim()}
                   </div>
                 </div>
-                <label style={{ fontSize: "0.8rem", fontWeight: 650 }}>
-                  Code from the app
-                  <input
+                <Field label="Code from the app">
+                  <Input
+                    code
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     inputMode="numeric"
@@ -256,14 +208,15 @@ export default function SecurityPage() {
                     maxLength={6}
                     placeholder="123456"
                     autoFocus
-                    style={{ ...codeInput, display: "block", marginTop: 6 }}
                   />
-                </label>
+                </Field>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button type="submit" style={{ ...primaryBtn, opacity: code.trim().length === 6 ? 1 : 0.6 }} disabled={busy || code.trim().length !== 6}>
+                  <Button type="submit" disabled={busy || code.trim().length !== 6}>
                     {busy ? "Checking…" : "Turn on"}
-                  </button>
-                  <button type="button" style={secondaryBtn} onClick={() => setSetup(null)}>Cancel</button>
+                  </Button>
+                  <Button variant="secondary" onClick={() => setSetup(null)}>
+                    Cancel
+                  </Button>
                 </div>
               </div>
             </form>
@@ -272,20 +225,22 @@ export default function SecurityPage() {
           {status.enabled && (
             <div style={{ borderTop: "1px solid var(--border)", paddingTop: "1rem" }}>
               {!regenOpen ? (
-                <button type="button" style={secondaryBtn} onClick={() => { setRegenOpen(true); setCode(""); setError(""); }}>
+                <Button variant="secondary" onClick={() => { setRegenOpen(true); setCode(""); setError(""); }}>
                   Get new recovery codes
-                </button>
+                </Button>
               ) : (
                 <form onSubmit={newRecoveryCodes} style={{ display: "grid", gap: "0.6rem" }}>
                   <div style={{ fontSize: "0.86rem", color: "var(--text-secondary)" }}>
                     Type a code from your app. Your old recovery codes will stop working.
                   </div>
                   <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                    <input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" maxLength={6} placeholder="123456" style={codeInput} />
-                    <button type="submit" style={primaryBtn} disabled={busy || code.trim().length !== 6}>
+                    <Input code value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" maxLength={6} placeholder="123456" />
+                    <Button type="submit" disabled={busy || code.trim().length !== 6}>
                       {busy ? "Checking…" : "Get new codes"}
-                    </button>
-                    <button type="button" style={secondaryBtn} onClick={() => setRegenOpen(false)}>Cancel</button>
+                    </Button>
+                    <Button variant="secondary" onClick={() => setRegenOpen(false)}>
+                      Cancel
+                    </Button>
                   </div>
                 </form>
               )}
@@ -295,8 +250,8 @@ export default function SecurityPage() {
               </p>
             </div>
           )}
-        </div>
+        </Card>
       )}
-    </div>
+    </Page>
   );
 }

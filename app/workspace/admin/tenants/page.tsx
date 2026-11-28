@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { Button, Dialog, Input, Notice, Page, PageHeader } from "../../_components/ui";
 
 interface Tenant {
   id: number;
@@ -86,13 +87,6 @@ export default function TenantsAdminPage() {
   // KPI Metrics (Server-backed so totals never break with pagination)
   const [stats, setStats] = useState<TenantStats>({ total: 0, active: 0, trial: 0, expired: 0 });
 
-  // Modal State
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [newTenantName, setNewTenantName] = useState("");
-  const [newTenantSlug, setNewTenantSlug] = useState("");
-  const [newOwnerEmail, setNewOwnerEmail] = useState("");
-  const [newPlan, setNewPlan] = useState("Starter Plan");
-  const [creating, setCreating] = useState(false);
   const [actionSuccess, setActionSuccess] = useState("");
 
   // Delete State
@@ -256,49 +250,8 @@ export default function TenantsAdminPage() {
     loadTenants();
   }, [loadTenants]);
 
-  const handleCreateTenant = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTenantName || !newTenantSlug) return;
-    setCreating(true);
-    setError("");
-
-    try {
-      await api.post<Tenant>("/api/admin/tenants", {
-        name: newTenantName,
-        slug: newTenantSlug,
-        owner_email: newOwnerEmail,
-        plan_name: newPlan,
-      });
-
-      await loadStats();
-      await loadTenants();
-      setActionSuccess(`Tenant "${newTenantName}" created successfully!`);
-      setIsCreateOpen(false);
-      setNewTenantName("");
-      setNewTenantSlug("");
-      setNewOwnerEmail("");
-    } catch (err) {
-      setError(errorMessage(err, "Failed to create tenant."));
-    } finally {
-      setCreating(false);
-    }
-  };
-
-
   return (
-    <div
-      style={{
-        width: "100%",
-        padding: "1.5rem 2rem",
-        boxSizing: "border-box",
-        maxWidth: 1400,
-        margin: "0 auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: "1.1rem",
-        color: "var(--text-primary)",
-      }}
-    >
+    <Page>
       <style>{`
         .tn-row { transition: background .15s; }
         .tn-row:hover { background: var(--bg-surface); }
@@ -313,45 +266,21 @@ export default function TenantsAdminPage() {
         @media (max-width: 760px) { .tn-hide-sm { display: none; } }
       `}</style>
 
-      {/* Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "1rem" }}>
-        <div>
-          <h1 style={{ fontSize: "1.6rem", fontWeight: 700, color: "var(--text-primary)", margin: 0, letterSpacing: "-0.025em" }}>
-            Tenants
-          </h1>
-          <p style={{ margin: "0.35rem 0 0", fontSize: "0.9rem", color: "var(--text-muted)" }}>
-            Every customer workspace on the platform, with its plan and status.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Platform"
+        title="Tenants"
+        description="Every customer workspace on the platform, with its plan and status."
+      />
 
-      {/* Action Alerts */}
       {(actionSuccess || error) && (
-        <div
-          style={{
-            padding: "0.8rem 1rem",
-            borderRadius: 12,
-            border: "1px solid var(--border)",
-            background: "var(--bg-card)",
-            color: "var(--text-primary)",
-            fontSize: "0.875rem",
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            boxShadow: "0 1px 2px rgba(15,23,42,.04)",
-          }}
-        >
-          <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: error ? "#ef4444" : "#10b981" }} />
-          <span style={{ flex: 1 }}>{error || actionSuccess}</span>
-          <button
-            className="tn-btn tn-ghost"
-            onClick={() => (error ? setError("") : setActionSuccess(""))}
-            aria-label="Dismiss"
-            style={{ background: "none", border: "none", color: "var(--text-muted)", borderRadius: 6, padding: "2px 6px", fontSize: "0.9rem" }}
-          >
-            ✕
-          </button>
-        </div>
+        <Notice tone={error ? "error" : "success"}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span style={{ flex: 1 }}>{error || actionSuccess}</span>
+            <button type="button" className="ui-close" aria-label="Dismiss" onClick={() => (error ? setError("") : setActionSuccess(""))}>
+              &times;
+            </button>
+          </div>
+        </Notice>
       )}
 
       {/* Metrics Cards (click to filter) */}
@@ -762,235 +691,17 @@ export default function TenantsAdminPage() {
         )}
       </div>
 
-      {/* Create Modal */}
-      {isCreateOpen && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 1000,
-            backgroundColor: "var(--scrim)",
-            backdropFilter: "blur(2px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "1rem",
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "var(--bg-surface)",
-              border: "1px solid var(--border)",
-              borderRadius: 16,
-              padding: "1.75rem",
-              width: "100%",
-              maxWidth: 460,
-              boxShadow: "var(--shadow-lg)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "1.25rem",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h2 style={{ fontSize: "1.15rem", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>
-                Create New Tenant
-              </h2>
-              <button
-                onClick={() => setIsCreateOpen(false)}
-                style={{ background: "none", border: "none", fontSize: "1.25rem", cursor: "pointer", color: "var(--text-muted)" }}
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateTenant} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-              <div>
-                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.35rem" }}>
-                  Organization Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Acme Corp"
-                  value={newTenantName}
-                  onChange={(e) => setNewTenantName(e.target.value)}
-                  style={{
-                    width: "100%",
-                    padding: "0.6rem 0.75rem",
-                    borderRadius: 8,
-                    border: "1px solid var(--border)",
-                    backgroundColor: "var(--bg)",
-                    color: "var(--text-primary)",
-                    fontSize: "0.875rem",
-                    outline: "none",
-                  }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.35rem" }}>
-                  Slug (Workspace ID) *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="acme"
-                  value={newTenantSlug}
-                  onChange={(e) => setNewTenantSlug(e.target.value.toLowerCase().replace(/\s+/g, "-"))}
-                  style={{
-                    width: "100%",
-                    padding: "0.6rem 0.75rem",
-                    borderRadius: 8,
-                    border: "1px solid var(--border)",
-                    backgroundColor: "var(--bg)",
-                    color: "var(--text-primary)",
-                    fontSize: "0.875rem",
-                    outline: "none",
-                  }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.35rem" }}>
-                  Owner / Admin Contact Email
-                </label>
-                <input
-                  type="email"
-                  placeholder="admin@acme.com"
-                  value={newOwnerEmail}
-                  onChange={(e) => setNewOwnerEmail(e.target.value)}
-                  style={{
-                    width: "100%",
-                    padding: "0.6rem 0.75rem",
-                    borderRadius: 8,
-                    border: "1px solid var(--border)",
-                    backgroundColor: "var(--bg)",
-                    color: "var(--text-primary)",
-                    fontSize: "0.875rem",
-                    outline: "none",
-                  }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.35rem" }}>
-                  Initial Subscription Plan
-                </label>
-                <select
-                  value={newPlan}
-                  onChange={(e) => setNewPlan(e.target.value)}
-                  style={{
-                    width: "100%",
-                    padding: "0.6rem 0.75rem",
-                    borderRadius: 8,
-                    border: "1px solid var(--border)",
-                    backgroundColor: "var(--bg)",
-                    color: "var(--text-primary)",
-                    fontSize: "0.875rem",
-                    outline: "none",
-                  }}
-                >
-                  <option value="Starter Plan">Starter Plan (Trial)</option>
-                  <option value="Pro Plan">Pro Plan</option>
-                  <option value="Enterprise">Enterprise</option>
-                </select>
-              </div>
-
-              <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem", marginTop: "0.5rem" }}>
-                <button
-                  type="button"
-                  onClick={() => setIsCreateOpen(false)}
-                  style={{
-                    padding: "0.6rem 1rem",
-                    borderRadius: 8,
-                    border: "1px solid var(--border)",
-                    backgroundColor: "transparent",
-                    color: "var(--text-primary)",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    fontSize: "0.85rem",
-                  }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={creating}
-                  style={{
-                    padding: "0.6rem 1.25rem",
-                    borderRadius: 8,
-                    border: "none",
-                    backgroundColor: "var(--accent)",
-                    color: "#ffffff",
-                    fontWeight: 600,
-                    cursor: creating ? "not-allowed" : "pointer",
-                    fontSize: "0.85rem",
-                  }}
-                >
-                  {creating ? "Creating..." : "Save Tenant"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
       {/* Delete Confirmation Modal */}
-      {deleteTarget && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 1000,
-            backgroundColor: "var(--scrim)",
-            backdropFilter: "blur(4px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "1rem",
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "var(--bg-surface)",
-              border: "1px solid var(--border)",
-              borderRadius: 16,
-              padding: "1.75rem",
-              width: "100%",
-              maxWidth: 440,
-              boxShadow: "var(--shadow-lg)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "1.25rem",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+      <Dialog open={Boolean(deleteTarget)} onClose={() => !deleting && setDeleteTarget(null)} maxWidth={440}>
+        {deleteTarget && (
+          <div style={{ display: "grid", gap: "1.1rem" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                <div
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: "50%",
-                    backgroundColor: "rgba(239, 68, 68, 0.15)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "#ef4444",
-                    fontSize: "1.1rem",
-                  }}
-                >
-                  ⚠️
-                </div>
-                <h2 style={{ fontSize: "1.15rem", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>
-                  Delete Tenant
-                </h2>
+                <span className="ui-icon-circle ui-icon-circle--red" aria-hidden>!</span>
+                <h2 style={{ fontSize: "1.15rem", fontWeight: 700, margin: 0 }}>Delete Tenant</h2>
               </div>
-              <button
-                disabled={deleting}
-                onClick={() => setDeleteTarget(null)}
-                style={{ background: "none", border: "none", fontSize: "1.25rem", cursor: "pointer", color: "var(--text-muted)" }}
-              >
-                ✕
+              <button type="button" className="ui-close" aria-label="Close" disabled={deleting} onClick={() => setDeleteTarget(null)}>
+                &times;
               </button>
             </div>
 
@@ -1001,204 +712,71 @@ export default function TenantsAdminPage() {
               This action cannot be undone and will delete all associated data.
             </p>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
-              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)" }}>
-                To confirm deletion, type <span style={{ color: "#ef4444", fontWeight: 700, fontFamily: "monospace" }}>{deleteTarget.slug}</span> below:
-              </label>
-              <input
+            <label style={{ display: "grid", gap: "0.45rem", fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)" }}>
+              <span>
+                To confirm deletion, type <span style={{ color: "var(--error)", fontWeight: 700, fontFamily: "monospace" }}>{deleteTarget.slug}</span> below:
+              </span>
+              <Input
                 type="text"
                 autoFocus
                 placeholder={deleteTarget.slug}
                 value={deleteSlugInput}
                 onChange={(e) => setDeleteSlugInput(e.target.value)}
-                style={{
-                  width: "100%",
-                  padding: "0.6rem 0.85rem",
-                  borderRadius: 8,
-                  border: "1px solid var(--border)",
-                  backgroundColor: "var(--bg)",
-                  color: "var(--text-primary)",
-                  fontSize: "0.875rem",
-                  fontFamily: "monospace",
-                  outline: "none",
-                }}
+                style={{ fontFamily: "monospace" }}
               />
-            </div>
+            </label>
 
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", marginTop: "0.5rem" }}>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={() => setDeleteTarget(null)}
-                style={{
-                  padding: "0.6rem 1rem",
-                  borderRadius: 8,
-                  border: "1px solid var(--border)",
-                  backgroundColor: "transparent",
-                  color: "var(--text-primary)",
-                  fontWeight: 600,
-                  cursor: deleting ? "not-allowed" : "pointer",
-                  fontSize: "0.85rem",
-                }}
-              >
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.6rem" }}>
+              <Button variant="secondary" disabled={deleting} onClick={() => setDeleteTarget(null)}>
                 Cancel
-              </button>
-              <button
-                type="button"
-                disabled={deleting || deleteSlugInput.trim() !== deleteTarget.slug}
-                onClick={handleDeleteTenant}
-                style={{
-                  padding: "0.6rem 1.25rem",
-                  borderRadius: 8,
-                  border: "none",
-                  backgroundColor: "#dc2626",
-                  color: "#ffffff",
-                  fontWeight: 600,
-                  cursor: deleting || deleteSlugInput.trim() !== deleteTarget.slug ? "not-allowed" : "pointer",
-                  opacity: deleting || deleteSlugInput.trim() !== deleteTarget.slug ? 0.45 : 1,
-                  fontSize: "0.85rem",
-                  transition: "opacity 0.15s ease",
-                }}
-              >
+              </Button>
+              <Button variant="danger" disabled={deleting || deleteSlugInput.trim() !== deleteTarget.slug} onClick={handleDeleteTenant}>
                 {deleting ? "Deleting..." : "Delete Tenant"}
-              </button>
+              </Button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Dialog>
 
       {/* Suspend / Unsuspend Confirmation Modal */}
-      {suspendTarget && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 1000,
-            backgroundColor: "var(--scrim)",
-            backdropFilter: "blur(4px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "1rem",
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "var(--bg-surface)",
-              border: "1px solid var(--border)",
-              borderRadius: 16,
-              padding: "1.75rem",
-              width: "100%",
-              maxWidth: 440,
-              boxShadow: "var(--shadow-lg)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "1.25rem",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                <div
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: "50%",
-                    backgroundColor:
-                      suspendTarget.status === "suspended" || suspendTarget.subscription_status === "suspended"
-                        ? "rgba(16, 185, 129, 0.15)"
-                        : "rgba(234, 88, 12, 0.15)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color:
-                      suspendTarget.status === "suspended" || suspendTarget.subscription_status === "suspended"
-                        ? "#10b981"
-                        : "#ea580c",
-                    fontSize: "1.1rem",
-                  }}
-                >
-                  {suspendTarget.status === "suspended" || suspendTarget.subscription_status === "suspended" ? "▶" : "⏸"}
+      <Dialog open={Boolean(suspendTarget)} onClose={() => !suspending && setSuspendTarget(null)} maxWidth={440}>
+        {suspendTarget && (() => {
+          const isSuspended = suspendTarget.status === "suspended" || suspendTarget.subscription_status === "suspended";
+          return (
+            <div style={{ display: "grid", gap: "1.1rem" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                  <span className={`ui-icon-circle ${isSuspended ? "ui-icon-circle--green" : "ui-icon-circle--orange"}`} aria-hidden>
+                    {isSuspended ? "▶" : "⏸"}
+                  </span>
+                  <h2 style={{ fontSize: "1.15rem", fontWeight: 700, margin: 0 }}>{isSuspended ? "Unsuspend Tenant" : "Suspend Tenant"}</h2>
                 </div>
-                <h2 style={{ fontSize: "1.15rem", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>
-                  {suspendTarget.status === "suspended" || suspendTarget.subscription_status === "suspended"
-                    ? "Unsuspend Tenant"
-                    : "Suspend Tenant"}
-                </h2>
+                <button type="button" className="ui-close" aria-label="Close" disabled={suspending} onClick={() => setSuspendTarget(null)}>
+                  &times;
+                </button>
               </div>
-              <button
-                disabled={suspending}
-                onClick={() => setSuspendTarget(null)}
-                style={{ background: "none", border: "none", fontSize: "1.25rem", cursor: "pointer", color: "var(--text-muted)" }}
-              >
-                ✕
-              </button>
+
+              <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                Are you sure you want to {isSuspended ? "unsuspend" : "suspend"} tenant{" "}
+                <strong style={{ color: "var(--text-primary)" }}>{suspendTarget.name}</strong> (
+                <code style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>{suspendTarget.slug}</code>)?{" "}
+                {isSuspended
+                  ? "This will restore workspace access and reactivate their chatbot."
+                  : "This will freeze workspace access and pause their live AI widget."}
+              </p>
+
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.6rem" }}>
+                <Button variant="secondary" disabled={suspending} onClick={() => setSuspendTarget(null)}>
+                  Cancel
+                </Button>
+                <Button variant={isSuspended ? "primary" : "warn"} disabled={suspending} onClick={handleConfirmSuspend}>
+                  {suspending ? "Updating..." : isSuspended ? "Unsuspend Tenant" : "Suspend Tenant"}
+                </Button>
+              </div>
             </div>
-
-            <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
-              {suspendTarget.status === "suspended" || suspendTarget.subscription_status === "suspended" ? (
-                <>
-                  Are you sure you want to unsuspend tenant{" "}
-                  <strong style={{ color: "var(--text-primary)" }}>{suspendTarget.name}</strong> (
-                  <code style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>{suspendTarget.slug}</code>)?
-                  This will restore workspace access and reactivate their chatbot.
-                </>
-              ) : (
-                <>
-                  Are you sure you want to suspend tenant{" "}
-                  <strong style={{ color: "var(--text-primary)" }}>{suspendTarget.name}</strong> (
-                  <code style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>{suspendTarget.slug}</code>)?
-                  This will freeze workspace access and pause their live AI widget.
-                </>
-              )}
-            </p>
-
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", marginTop: "0.5rem" }}>
-              <button
-                type="button"
-                disabled={suspending}
-                onClick={() => setSuspendTarget(null)}
-                style={{
-                  padding: "0.6rem 1rem",
-                  borderRadius: 8,
-                  border: "1px solid var(--border)",
-                  backgroundColor: "transparent",
-                  color: "var(--text-primary)",
-                  fontWeight: 600,
-                  cursor: suspending ? "not-allowed" : "pointer",
-                  fontSize: "0.85rem",
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={suspending}
-                onClick={handleConfirmSuspend}
-                style={{
-                  padding: "0.6rem 1.25rem",
-                  borderRadius: 8,
-                  border: "none",
-                  backgroundColor:
-                    suspendTarget.status === "suspended" || suspendTarget.subscription_status === "suspended"
-                      ? "var(--accent)"
-                      : "#ea580c",
-                  color: "#ffffff",
-                  fontWeight: 600,
-                  cursor: suspending ? "not-allowed" : "pointer",
-                  fontSize: "0.85rem",
-                }}
-              >
-                {suspending
-                  ? "Updating..."
-                  : suspendTarget.status === "suspended" || suspendTarget.subscription_status === "suspended"
-                  ? "Unsuspend Tenant"
-                  : "Suspend Tenant"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-    </div>
+          );
+        })()}
+      </Dialog>
+    </Page>
   );
 }

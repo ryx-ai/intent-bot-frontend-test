@@ -18,6 +18,9 @@ interface Plan {
   max_monthly_messages: number;
   allow_widget_embed: boolean;
   features: string[];
+  is_default_trial?: boolean;
+  max_products?: number;
+  ai_helper_daily_limit?: number;
 }
 
 interface SubscriptionStatus {
@@ -105,6 +108,39 @@ function featureLabel(code: string): string | null {
 function formatLimit(val: number, unit: string) {
   if (val === -1) return `Unlimited ${unit}`;
   return `${val.toLocaleString()} ${unit}`;
+}
+
+// Everything a plan includes, in the order shown on its card.
+function planLines(plan: Plan): string[] {
+  const has = (code: string) => plan.features.includes(code);
+  const lines: string[] = [
+    formatLimit(plan.max_monthly_messages, "chat messages a month"),
+    plan.max_kb_files === -1 ? "Unlimited files" : `${plan.max_kb_files.toLocaleString()} files your assistant learns from`,
+  ];
+  if (plan.allow_widget_embed) lines.push("Chat on your website");
+  lines.push("Learns from your website automatically");
+  const maxProducts = plan.max_products ?? 200;
+  lines.push(
+    maxProducts === -1
+      ? "Shows all your shop's products in the chat"
+      : `Shows up to ${maxProducts.toLocaleString()} of your shop's products in the chat`
+  );
+  lines.push("See every conversation and the leads it collected");
+  if (has("agent_config")) lines.push("Set up how your assistant behaves");
+  const aiHelp = plan.ai_helper_daily_limit ?? 20;
+  lines.push(aiHelp === -1 ? "Unlimited AI writing help" : `AI writing help, ${aiHelp} a day`);
+  if (has("custom_branding")) {
+    lines.push("Your own colours and branding");
+    lines.push("Remove \u201cPowered by RYX AI\u201d");
+  }
+  if (has("cal_booking")) lines.push("Calendar booking in the chat");
+  lines.push("Website health check");
+  for (const code of plan.features) {
+    if (["agent_config", "custom_branding", "cal_booking"].includes(code)) continue;
+    const label = featureLabel(code);
+    if (label) lines.push(label);
+  }
+  return lines;
 }
 
 export default function BillingPage() {
@@ -336,12 +372,17 @@ export default function BillingPage() {
         {/* Plans */}
         <h2 style={{ margin: "0 0 1rem", fontSize: "1.05rem", fontWeight: 650, color: "var(--text-primary)" }}>All plans</h2>
         <div className="bl-plans">
-          {plans.map((plan) => {
+          {plans.map((plan, idx) => {
             const isCurrent = plan.slug === currentPlanSlug;
             const isProcessing = checkoutPlanSlug === plan.slug;
             const isCurrentExpired = isCurrent && !isActive;
-            const disabled = (isCurrent && !isCurrentExpired) || isProcessing || plan.price_inr <= 0;
-            const features = plan.features.map(featureLabel).filter((f): f is string => Boolean(f));
+            // During the free days the trial plan can already be paid for, so the
+            // button stays active ("Keep Basic"); the paid month starts after the trial.
+            const keepAfterTrial = isCurrent && isTrial && isActive && plan.price_inr > 0;
+            const disabled = (isCurrent && !isCurrentExpired && !keepAfterTrial) || isProcessing || plan.price_inr <= 0;
+            const prev = idx > 0 ? plans[idx - 1] : null;
+            const prevLines = prev ? new Set(planLines(prev)) : null;
+            const lines = planLines(plan).filter((l) => !prevLines || !prevLines.has(l));
             const priceMain = plan.price_inr === 0 ? "Free" : `₹${plan.price_inr.toLocaleString()}`;
             const priceUnit = plan.price_inr === 0 ? "" : plan.billing_cycle === "yearly" ? "/ year" : plan.billing_cycle === "monthly" ? "/ month" : "";
 
@@ -385,18 +426,19 @@ export default function BillingPage() {
                   <span style={{ fontSize: "2.1rem", fontWeight: 700, letterSpacing: "-0.03em", color: "var(--text-primary)" }}>{priceMain}</span>
                   {priceUnit && <span style={{ fontSize: "0.9rem", color: "var(--text-muted)" }}>{priceUnit}</span>}
                 </div>
+                {plan.is_default_trial && plan.trial_days > 0 && plan.price_inr > 0 && (isTrial || !subStatus?.plan) && (
+                  <div style={{ margin: "-0.5rem 0 1rem", fontSize: "0.8rem", fontWeight: 600, color: "#059669" }}>
+                    First {plan.trial_days} days free{isCurrent && isTrial && isActive ? ` \u00b7 ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left` : ""}
+                  </div>
+                )}
 
                 <ul style={{ listStyle: "none", padding: "1.1rem 0 0", margin: "0 0 1.4rem", borderTop: "1px solid var(--border)", display: "grid", gap: "0.65rem" }}>
-                  <li style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "0.86rem", color: "var(--text-primary)" }}>
-                    {check()} {formatLimit(plan.max_monthly_messages, "chat messages a month")}
-                  </li>
-                  <li style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "0.86rem", color: "var(--text-primary)" }}>
-                    {check()} {plan.max_kb_files === -1 ? "Unlimited files" : `${plan.max_kb_files.toLocaleString()} files your assistant learns from`}
-                  </li>
-                  <li style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "0.86rem", color: plan.allow_widget_embed ? "var(--text-primary)" : "var(--text-muted)" }}>
-                    {check(plan.allow_widget_embed)} Chat on your website
-                  </li>
-                  {features.map((f) => (
+                  {prev && (
+                    <li style={{ fontSize: "0.82rem", fontWeight: 650, color: "var(--text-secondary)" }}>
+                      Everything in {prev.name}, plus:
+                    </li>
+                  )}
+                  {lines.map((f) => (
                     <li key={f} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "0.86rem", color: "var(--text-primary)" }}>
                       {check()} {f}
                     </li>
@@ -430,7 +472,11 @@ export default function BillingPage() {
                       ? plan.price_inr > 0
                         ? `Renew ${plan.name}`
                         : "Trial ended"
-                      : "Your current plan"
+                      : keepAfterTrial
+                        ? isProcessing
+                          ? "Opening payment…"
+                          : `Keep ${plan.name}: ₹${plan.price_inr.toLocaleString()}/month`
+                        : "Your current plan"
                     : isProcessing
                       ? "Opening payment…"
                       : plan.price_inr <= 0

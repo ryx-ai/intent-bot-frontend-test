@@ -9,6 +9,7 @@ type StoreInfo = {
   currency: string | null;
   status: "pending" | "syncing" | "ready" | "error";
   product_count: number;
+  products_found?: number | null;
   last_error: string | null;
   last_synced_at: string | null;
   has_password?: boolean;
@@ -282,7 +283,11 @@ export default function ShopProductsCard({ wide = false }: { wide?: boolean } = 
                 <div style={{ fontSize: "1.6rem", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1, color: C.textPrimary, fontVariantNumeric: "tabular-nums" }}>
                   {store.product_count}
                 </div>
-                <div style={{ fontSize: "0.72rem", color: C.textMuted, marginTop: 3 }}>products</div>
+                <div style={{ fontSize: "0.72rem", color: C.textMuted, marginTop: 3 }}>
+                  {store.products_found && store.products_found > store.product_count
+                    ? `of ${store.products_found} products`
+                    : "products"}
+                </div>
               </div>
             )}
           </div>
@@ -293,6 +298,13 @@ export default function ShopProductsCard({ wide = false }: { wide?: boolean } = 
               We&apos;ll import your products (photo, price, stock and link) so the assistant can recommend them. Works with Shopify, WooCommerce and most other shops. Refreshes daily.
             </p>
           </div>
+        )}
+
+        {store && store.status !== "error" && !!store.products_found && store.products_found > store.product_count && (
+          <p style={{ color: C.textSecondary, fontSize: "0.78rem", margin: "10px 0 0", lineHeight: 1.5 }}>
+            Your store has {store.products_found} products; your plan shows the first {store.product_count} in the chat.{" "}
+            <a href="/workspace/billing" style={{ color: C.textPrimary, fontWeight: 600 }}>Upgrade to show more</a>
+          </p>
         )}
 
         {store?.status === "error" && store.last_error && (

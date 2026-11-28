@@ -14,24 +14,7 @@ import AssistantCollage, { type SettingKey } from "./AssistantCollage";
 import StarterQuestionsEditor from "./StarterQuestionsEditor";
 import LiveSiteStatus from "../_components/SiteStatusChip";
 import { Spinner } from "../_components/Loader";
-
-interface Plan {
-  id: number;
-  slug: string;
-  name: string;
-  price_inr: number;
-  features?: string[];
-}
-
-interface SubscriptionStatus {
-  subscription_status: "trial" | "active" | "expired" | "canceled" | string;
-  is_active: boolean;
-  plan: Plan | null;
-  trial_ends_at?: string;
-  subscription_ends_at?: string;
-  days_remaining: number;
-  message: string;
-}
+import type { SubscriptionStatus } from "@/lib/types";
 
 // Design tokens mapped to CSS variables
 const C = {

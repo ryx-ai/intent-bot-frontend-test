@@ -4,34 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Script from "next/script";
 import { api, ApiError } from "@/lib/api";
 import { Spinner } from "../_components/Loader";
-
-interface Plan {
-  id: number;
-  slug: string;
-  name: string;
-  description?: string;
-  price_inr: number;
-  billing_cycle: string;
-  trial_days: number;
-  is_active: boolean;
-  max_kb_files: number;
-  max_monthly_messages: number;
-  allow_widget_embed: boolean;
-  features: string[];
-  is_default_trial?: boolean;
-  max_products?: number;
-  ai_helper_daily_limit?: number;
-}
-
-interface SubscriptionStatus {
-  subscription_status: "trial" | "active" | "expired" | "canceled" | string;
-  is_active: boolean;
-  plan: Plan | null;
-  trial_ends_at?: string;
-  subscription_ends_at?: string;
-  days_remaining: number;
-  message: string;
-}
+import type { Plan, SubscriptionStatus } from "@/lib/types";
 
 interface CreateOrderResponse {
   order_id: string;
@@ -80,12 +53,6 @@ function errorMessage(err: unknown, fallback: string) {
   if (err.status === 400 || err.status === 409 || err.status === 503) return err.detail || fallback;
   if (err.status >= 500) return "Server error. Please try again later.";
   return fallback;
-}
-
-function formatPrice(priceInr: number, billingCycle: string) {
-  if (priceInr === 0) return "Free";
-  const cycleSuffix = billingCycle === "yearly" ? "/yr" : billingCycle === "monthly" ? "/mo" : "";
-  return `₹${priceInr.toLocaleString()}${cycleSuffix}`;
 }
 
 // Plain names for the feature codes stored with each plan. Codes already shown

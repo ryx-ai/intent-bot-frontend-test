@@ -3,19 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { Spinner } from "../_components/Loader";
-
-interface UserInfo {
-  email: string;
-  name: string;
-  picture?: string;
-  auth_provider?: string;
-  role?: string;
-  tenant?: {
-    id: number;
-    slug: string;
-    name: string;
-  };
-}
+import type { UserInfo } from "@/lib/types";
 
 interface UpdateTenantResponse {
   status: string;

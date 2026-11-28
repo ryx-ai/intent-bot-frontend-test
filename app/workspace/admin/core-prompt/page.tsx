@@ -4,12 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
-
-interface UserInfo {
-  id: number;
-  email: string;
-  role: string;
-}
+import type { UserInfo } from "@/lib/types";
 
 interface GlobalPromptResponse {
   template: string;

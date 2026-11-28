@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { ConfirmDialog } from "../_components/ConfirmDialog";
 import { SkeletonBlock, Spinner } from "../_components/Loader";
+import type { SubscriptionStatus } from "@/lib/types";
 
 interface KBFile {
   filename: string;
@@ -35,24 +36,6 @@ interface TenantWebsite {
   last_indexed_at: string | null;
   last_crawl_error: string | null;
   created_at: string | null;
-}
-
-interface Plan {
-  id: number;
-  slug: string;
-  name: string;
-  price_inr: number;
-  max_kb_files: number;
-}
-
-interface SubscriptionStatus {
-  subscription_status: "trial" | "active" | "expired" | "canceled" | string;
-  is_active: boolean;
-  plan: Plan | null;
-  trial_ends_at?: string;
-  subscription_ends_at?: string;
-  days_remaining: number;
-  message: string;
 }
 
 const ALLOWED_EXTS = [".pdf", ".doc", ".docx"];

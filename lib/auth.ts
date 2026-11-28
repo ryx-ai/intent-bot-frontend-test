@@ -4,18 +4,8 @@ import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { api, ApiError } from "./api";
 
-export interface UserInfo {
-  email?: string;
-  name?: string;
-  picture?: string;
-  auth_provider?: string;
-  role?: string;
-  tenant?: {
-    id: number;
-    slug: string;
-    name: string;
-  } | null;
-}
+import type { UserInfo } from "./types";
+export type { UserInfo };
 
 export interface SignInResult {
   status: "success" | "two_step_required" | string;

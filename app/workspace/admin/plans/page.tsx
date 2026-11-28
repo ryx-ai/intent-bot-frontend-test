@@ -4,25 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { SkeletonBlock } from "../../_components/Loader";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
-
-interface Plan {
-  id: number;
-  slug: string;
-  name: string;
-  description?: string | null;
-  price_inr: number;
-  billing_cycle: string;
-  trial_days: number;
-  is_active: boolean;
-  is_default_trial: boolean;
-  max_kb_files: number;
-  max_monthly_messages: number;
-  max_products: number;
-  ai_helper_daily_limit: number;
-  allow_widget_embed: boolean;
-  features: string[];
-  customer_count?: number | null;
-}
+import type { Plan } from "@/lib/types";
 
 // Feature switches the platform checks (others can still be listed as text).
 const FEATURES: { code: string; label: string; note: string }[] = [

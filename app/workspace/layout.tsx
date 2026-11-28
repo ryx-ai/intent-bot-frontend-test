@@ -14,18 +14,7 @@ import {
 } from "@/lib/theme";
 import { ConfirmDialog } from "./_components/ConfirmDialog";
 import { unsavedChangesStore } from "@/lib/unsaved-changes";
-
-interface UserInfo {
-  name: string;
-  role?: string;
-  tenant?: {
-    id: number;
-    slug: string;
-    name: string;
-    subscription_status?: string;
-    is_subscription_active?: boolean;
-  };
-}
+import type { UserInfo } from "@/lib/types";
 
 function getInitials(name: string) {
   const trimmed = name.trim();

@@ -234,19 +234,52 @@ function AuthPageInner() {
           --lg-text: #0b1020; --lg-muted: #6b7387; --lg-faint: #959cad; --lg-label: #2f3648;
           --lg-surface: #ffffff; --lg-side: #f5f6fa; --lg-soft: #eceef5; --lg-line: #e3e6ee;
           --lg-input-bg: #ffffff; --lg-brand: #0b0e16; --lg-ok-soft: #ecfdf5;
-          min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--lg-surface);
+          position: relative; isolation: isolate; overflow: hidden; min-height: 100vh;
+          display: flex; align-items: center; justify-content: center;
+          --lg-halo-1: rgba(109,124,255,.16); --lg-halo-2: rgba(47,191,165,.10); --lg-dots: rgba(11,16,32,.07);
+          background:
+            radial-gradient(55% 60% at 22% 38%, var(--lg-halo-1), transparent 70%),
+            radial-gradient(45% 50% at 82% 70%, var(--lg-halo-2), transparent 70%),
+            var(--lg-side);
         }
         [data-theme="dark"] .lg-wrap {
           --lg-primary: #f1f2f6; --lg-on-primary: #0b0d12; --lg-primary-hover: #ffffff;
           --lg-text: #f1f2f6; --lg-muted: #a3a9b8; --lg-faint: #6f7687; --lg-label: #c8ccd6;
           --lg-surface: #11141b; --lg-side: #08090d; --lg-soft: #161a24; --lg-line: #1e232e;
           --lg-input-bg: #0b0d13; --lg-brand: #0b0e16; --lg-ok-soft: rgba(16,185,129,.12);
+          --lg-halo-1: rgba(124,140,255,.24); --lg-halo-2: rgba(57,208,180,.12); --lg-dots: rgba(255,255,255,.05);
         }
-        [data-theme="dark"] .lg-mobile-logo img { filter: invert(1) brightness(1.6); }
-        .lg-brand { position: relative; overflow: hidden; background: radial-gradient(70% 60% at 85% 20%, rgba(124,140,255,.28), transparent 70%), radial-gradient(55% 45% at 15% 95%, rgba(57,208,180,.14), transparent 70%), var(--lg-brand); color: #e2e8f0; padding: 44px 56px; display: flex; flex-direction: column; justify-content: space-between; }
-        .lg-brand::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px); background-size: 22px 22px; pointer-events: none; }
-        .lg-side { display: flex; align-items: center; justify-content: center; padding: 40px 24px; background: var(--lg-side); }
-        .lg-card { width: 100%; max-width: 400px; }
+        /* Scene behind the centred card: logo, product screens and selling points. */
+        .lg-scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+        .lg-scene::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(var(--lg-dots) 1px, transparent 1px); background-size: 22px 22px;
+          mask-image: radial-gradient(75% 70% at 50% 50%, #000 30%, transparent 85%); -webkit-mask-image: radial-gradient(75% 70% at 50% 50%, #000 30%, transparent 85%); }
+        .lg-top { position: absolute; top: 34px; left: 44px; right: 44px; display: flex; align-items: center; justify-content: space-between; gap: 24px; pointer-events: auto; }
+        [data-theme="dark"] .lg-top img { filter: invert(1) brightness(1.6); }
+        .lg-tagline { font-size: 13px; color: var(--lg-muted); max-width: 440px; text-align: right; }
+        .lg-points { position: absolute; left: 0; right: 0; bottom: 30px; display: flex; justify-content: center; gap: 26px; flex-wrap: wrap; font-size: 13px; color: var(--lg-muted); }
+        .lg-dev { position: absolute; top: 50%; }
+        .lg-dev .bez { position: relative; background: #050607; box-shadow: 0 0 0 1.5px #8a909c, 0 0 0 5px #3a3f4a, 0 0 0 6px #15181e, 0 40px 80px -20px rgba(0,0,0,.6), 0 18px 30px -12px rgba(0,0,0,.45); }
+        .lg-dev img { display: block; width: 100%; height: auto; }
+        .lg-dev .bez::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(125deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 28%, transparent 45%); }
+        .lg-dev--tab { width: 640px; right: calc(50% + 120px); transform: translateY(-52%) rotate(-3deg); }
+        .lg-dev--tab .bez { border-radius: 26px; padding: 14px; }
+        .lg-dev--tab img { border-radius: 12px; }
+        .lg-dev--phone { width: 210px; left: calc(50% + 160px); transform: translateY(-40%) rotate(4deg); }
+        .lg-dev--phone .bez { border-radius: 40px; padding: 9px; }
+        .lg-dev--phone img { border-radius: 32px; }
+        .lg-dev--phone .island { position: absolute; top: 17px; left: 50%; transform: translateX(-50%); width: 30%; height: 18px; border-radius: 999px; background: #000; z-index: 2; }
+        .lg-side { position: relative; z-index: 2; width: 100%; display: flex; align-items: center; justify-content: center; padding: 96px 20px; }
+        .lg-card {
+          width: 100%; max-width: 440px; padding: 36px 34px; border-radius: 26px;
+          background: color-mix(in srgb, var(--lg-surface) 92%, transparent); border: 1px solid var(--lg-line);
+          backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+          box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 30px 80px -28px rgba(11,16,32,.35);
+        }
+        [data-theme="dark"] .lg-card { box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 40px 100px -30px rgba(0,0,0,.85), 0 0 0 1px rgba(124,140,255,.06); }
+        @media (max-width: 1500px) { .lg-dev--tab { width: 540px; right: calc(50% + 110px); } .lg-dev--phone { width: 190px; left: calc(50% + 155px); } }
+        @media (max-width: 1240px) { .lg-dev--tab { width: 460px; right: calc(50% + 100px); } .lg-dev--phone { width: 170px; left: calc(50% + 150px); } }
+        @media (max-width: 1060px), (max-height: 640px) { .lg-dev { display: none; } }
+        @media (max-width: 760px) { .lg-tagline { display: none; } .lg-top { top: 22px; left: 20px; right: 20px; } .lg-points { position: static; } }
         .lg-input { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--lg-line); padding: 12px 14px; font-size: 14px; color: var(--lg-text); background: var(--lg-input-bg); outline: none; font-family: inherit; transition: border-color .15s, box-shadow .15s; }
         .lg-input::placeholder { color: var(--lg-faint); }
         .lg-input:focus { border-color: var(--lg-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lg-text) 10%, transparent); }
@@ -257,55 +290,42 @@ function AuthPageInner() {
         .lg-primary:hover:not(:disabled) { background: var(--lg-primary-hover) !important; }
         .lg-primary:active:not(:disabled) { transform: scale(.99); }
         .lg-tab { flex: 1; padding: 9px 0; font-size: 13px; font-weight: 600; border-radius: 9px; border: none; cursor: pointer; font-family: inherit; transition: all .15s; }
-        .lg-bubble { max-width: 85%; padding: 10px 14px; border-radius: 16px; font-size: 13px; line-height: 1.5; }
-        @media (max-width: 900px) {
-          .lg-wrap { grid-template-columns: 1fr; }
-          .lg-brand { display: none; }
-          .lg-mobile-logo { display: block !important; }
+        @media (max-width: 560px) {
+          .lg-wrap { align-items: flex-start; }
+          .lg-side { padding: 84px 14px 28px; }
+          .lg-card { padding: 28px 22px; border-radius: 22px; }
+          .lg-points { display: none; }
         }
       `}</style>
 
       <div className="lg-wrap">
-        {/* Brand panel */}
-        <aside className="lg-brand">
-          <div style={{ position: "relative" }}>
+        {/* Scene: logo, product screens around the card, selling points */}
+        <aside className="lg-scene">
+          <div className="lg-top">
             <Image
-              src="/ferry/svg/ferry-horizontal-white.svg"
+              src="/ferry/svg/ferry-horizontal-black.svg"
               alt="Ferry by RYX AI"
               width={150}
               height={34}
-              style={{ width: "auto", height: 34 }}
+              style={{ width: "auto", height: 32 }}
               priority
             />
+            <span className="lg-tagline">An assistant on your website that answers, sells and books.</span>
           </div>
 
-          <div style={{ position: "relative", maxWidth: 460 }}>
-            <h2 style={{ fontSize: 34, lineHeight: 1.15, fontWeight: 700, letterSpacing: "-0.03em", color: "#ffffff", margin: 0 }}>
-              An assistant on your website that answers, sells and books.
-            </h2>
-            <p style={{ fontSize: 15, lineHeight: 1.6, color: "#94a3b8", margin: "14px 0 26px" }}>
-              Teach it about your business once. It talks to every visitor, day and night.
-            </p>
-
-            {/* Mini chat preview */}
-            <div style={{ background: "rgba(255,255,255,.04)", border: "1px solid rgba(255,255,255,.1)", borderRadius: 20, padding: 18, display: "flex", flexDirection: "column", gap: 10 }}>
-              <div className="lg-bubble" style={{ alignSelf: "flex-end", background: "#ffffff", color: "#0f172a", borderBottomRightRadius: 6 }}>
-                Do you deliver to Kochi?
-              </div>
-              <div className="lg-bubble" style={{ alignSelf: "flex-start", background: "rgba(255,255,255,.08)", color: "#e2e8f0", borderBottomLeftRadius: 6 }}>
-                Yes! Delivery to Kochi takes 2–3 days and is free above ₹999. Want me to show our best sellers?
-              </div>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {["Show best sellers", "Book a call"].map((c) => (
-                  <span key={c} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 999, border: "1px solid rgba(255,255,255,.18)", color: "#cbd5e1" }}>
-                    {c}
-                  </span>
-                ))}
-              </div>
+          <div className="lg-dev lg-dev--tab" aria-hidden>
+            <div className="bez">
+              <Image src="/ferry/showcase/dashboard-dark.jpg" alt="" width={1600} height={1000} priority />
+            </div>
+          </div>
+          <div className="lg-dev lg-dev--phone" aria-hidden>
+            <div className="bez">
+              <span className="island" />
+              <Image src="/ferry/showcase/chat-phone.jpg" alt="" width={540} height={1169} priority />
             </div>
           </div>
 
-          <div style={{ position: "relative", display: "flex", gap: 22, flexWrap: "wrap", fontSize: 13, color: "#94a3b8" }}>
+          <div className="lg-points">
             {["Set up in minutes", "Works on any website", "Free trial, no card"].map((t) => (
               <span key={t} style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -320,17 +340,6 @@ function AuthPageInner() {
         {/* Form side */}
         <main className="lg-side">
           <div className="lg-card">
-            <div className="lg-mobile-logo" style={{ display: "none", textAlign: "center", marginBottom: 26 }}>
-              <Image
-                src="/ferry/svg/ferry-horizontal-black.svg"
-                alt="Ferry by RYX AI"
-                width={150}
-                height={34}
-                style={{ width: "auto", height: 34, margin: "0 auto" }}
-                priority
-              />
-            </div>
-
             {challenge ? (
               <form onSubmit={handleCode}>
                 <div style={{ marginBottom: 22 }}>

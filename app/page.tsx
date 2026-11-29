@@ -237,21 +237,22 @@ function AuthPageInner() {
         }
         .lg-brand { position: relative; overflow: hidden; background: radial-gradient(70% 60% at 85% 20%, rgba(124,140,255,.28), transparent 70%), radial-gradient(55% 45% at 15% 95%, rgba(57,208,180,.14), transparent 70%), var(--lg-brand); color: #e2e8f0; padding: 44px 56px; display: flex; flex-direction: column; justify-content: space-between; }
         .lg-brand::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px); background-size: 22px 22px; pointer-events: none; }
-        /* Product screens in the dark panel: upright tablet with the phone resting in front. */
-        .lg-stage { position: relative; width: 450px; max-width: 100%; height: 470px; margin: 34px auto 0; }
+        /* Product screens in the dark panel: they fill the height left between the headline and the
+           selling points (sized from the stage's height with container units), so they grow on tall screens. */
+        .lg-mid { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 40px 0 24px; }
+        .lg-stage { position: relative; flex: 1; min-height: 280px; max-height: 760px; margin-top: 30px; container-type: size; }
         .lg-dev { position: absolute; }
-        .lg-dev .bez { position: relative; background: #050607; box-shadow: 0 0 0 1.5px #8a909c, 0 0 0 5px #3a3f4a, 0 0 0 6px #15181e, 0 40px 80px -20px rgba(0,0,0,.6), 0 18px 30px -12px rgba(0,0,0,.45); }
+        .lg-dev .bez { position: relative; height: 100%; box-sizing: border-box; background: #050607; box-shadow: 0 0 0 1.5px #8a909c, 0 0 0 5px #3a3f4a, 0 0 0 6px #15181e, 0 40px 80px -20px rgba(0,0,0,.6), 0 18px 30px -12px rgba(0,0,0,.45); }
         .lg-dev .bez::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(125deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 28%, transparent 45%); }
-        .lg-dev img { display: block; width: 100%; height: auto; }
-        .lg-dev--tab { left: 0; top: 0; width: 300px; transform: rotate(-3deg); }
+        .lg-dev img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+        .lg-dev--tab { height: 94cqh; aspect-ratio: 848 / 1208; left: calc(50% - 52cqh); top: 2cqh; transform: rotate(-3deg); }
         .lg-dev--tab .bez { border-radius: 26px; padding: 12px; }
-        .lg-dev--tab img { border-radius: 12px; }
-        .lg-dev--phone { left: 250px; top: 46px; width: 190px; transform: rotate(4deg); z-index: 2; }
-        .lg-dev--phone .bez { border-radius: 34px; padding: 8px; }
-        .lg-dev--phone .scr { border-radius: 27px; overflow: hidden; background: #ffffff; padding-top: 28px; }
-        .lg-dev--phone .island { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); width: 30%; height: 15px; border-radius: 999px; background: #000; z-index: 2; }
-        @media (max-height: 900px) { .lg-stage { width: 345px; height: 360px; margin-top: 26px; } .lg-dev--tab { width: 230px; } .lg-dev--phone { left: 192px; top: 36px; width: 146px; } .lg-dev--phone .scr { padding-top: 22px; } .lg-dev--phone .island { top: 12px; height: 12px; } }
-        @media (max-height: 740px) { .lg-stage { display: none; } }
+        .lg-dev--tab img { border-radius: 13px; }
+        .lg-dev--phone { height: 86cqh; aspect-ratio: 0.47; left: calc(50% + 4cqh); top: 11cqh; transform: rotate(4deg); z-index: 2; }
+        .lg-dev--phone .bez { border-radius: 36px; padding: 8px; }
+        .lg-dev--phone .scr { height: 100%; box-sizing: border-box; border-radius: 29px; overflow: hidden; background: #ffffff; padding-top: 5.5cqh; }
+        .lg-dev--phone .island { position: absolute; top: 2.6cqh; left: 50%; transform: translateX(-50%); width: 30%; height: 3cqh; border-radius: 999px; background: #000; z-index: 2; }
+        @media (max-height: 700px) { .lg-stage { display: none; } }
         .lg-side { display: flex; align-items: center; justify-content: center; padding: 40px 24px; background: var(--lg-side); }
         .lg-card { width: 100%; max-width: 400px; }
         .lg-input { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--lg-line); padding: 12px 14px; font-size: 14px; color: var(--lg-text); background: var(--lg-input-bg); outline: none; font-family: inherit; transition: border-color .15s, box-shadow .15s; }
@@ -285,7 +286,7 @@ function AuthPageInner() {
             />
           </div>
 
-          <div style={{ position: "relative" }}>
+          <div className="lg-mid">
             <h2 style={{ maxWidth: 460, fontSize: 34, lineHeight: 1.15, fontWeight: 700, letterSpacing: "-0.03em", color: "#ffffff", margin: 0 }}>
               An assistant on your website that answers, sells and books.
             </h2>

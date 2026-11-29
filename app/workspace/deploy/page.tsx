@@ -157,6 +157,12 @@ const StepHead = ({ n, title, sub }: { n: number; title: string; sub: string }) 
   </div>
 );
 
+type SiteCodes = {
+  site: string | null;
+  codes?: { src: string; api: string; tenant: string; locked: boolean; html: string }[];
+  error?: string;
+};
+
 export default function DeployPage() {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
@@ -165,6 +171,20 @@ export default function DeployPage() {
   const [tenantName, setTenantName] = useState("");
   const [isSubActive, setIsSubActive] = useState<boolean | null>(null);
   const [platform, setPlatform] = useState("shopify");
+  // Locked version: a fixed widget file with an integrity hash (for strict security reviews).
+  const [locked, setLocked] = useState(false);
+  const [release, setRelease] = useState<{ src: string; integrity: string } | null>(null);
+  // Ferry codes found on the owner's website (to spot an old or extra one).
+  const [siteCodes, setSiteCodes] = useState<SiteCodes | null>(null);
+
+  useEffect(() => {
+    api.get<{ release: { src: string; integrity: string } | null }>("/api/config/widget-release")
+      .then((r) => setRelease(r.release))
+      .catch(() => setRelease(null));
+    api.get<SiteCodes>("/api/config/widget-codes")
+      .then(setSiteCodes)
+      .catch(() => setSiteCodes(null));
+  }, []);
 
   useEffect(() => {
     async function loadTenant() {
@@ -194,16 +214,36 @@ export default function DeployPage() {
   const backendOrigin =
     process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
   const isLocalhost = isDevOrigin(backendOrigin);
-  const snippet = tenantSlug
-    ? `<script src="${backendOrigin}/static/embed.js" data-api="${backendOrigin}" data-tenant="${tenantSlug}"><\/script>`
-    : `<script src="${backendOrigin}/static/embed.js" data-api="${backendOrigin}"><\/script>`;
+  const useLocked = locked && !!release;
+  // One list of attributes drives both the copied text and the coloured display.
+  const snippetAttrs: [string, string][] = [
+    ["src", useLocked ? `${backendOrigin}${release!.src}` : `${backendOrigin}/static/embed.js`],
+    ...(useLocked ? ([["integrity", release!.integrity], ["crossorigin", "anonymous"]] as [string, string][]) : []),
+    ["data-api", backendOrigin],
+    ...(tenantSlug ? ([["data-tenant", tenantSlug]] as [string, string][]) : []),
+  ];
+  const snippet = `<script ${snippetAttrs.map(([k, v]) => `${k}="${v}"`).join(" ")}><\/script>`;
+
+  // Codes on the owner's site that aren't this workspace's current code (old address, other workspace).
+  const sameOrigin = (u: string) => {
+    try {
+      return new URL(u).origin === new URL(backendOrigin).origin;
+    } catch {
+      return false;
+    }
+  };
+  const foundCodes = siteCodes?.codes ?? [];
+  const staleCodes = foundCodes.filter((c) => !sameOrigin(c.api || c.src) || (!!tenantSlug && c.tenant !== tenantSlug));
+  const currentCount = foundCodes.length - staleCodes.length;
 
   // Real health check — confirms the backend the snippet points at is
   // actually reachable. Otherwise the green "Live & Running" pill would
   // lie even when the server is down.
   useEffect(() => {
     let cancelled = false;
-    fetch(`${backendOrigin}/health`, { cache: "no-store" })
+    // Through the dashboard's own /health route (forwarded to the backend), so it doesn't need the
+    // backend to allow this site cross-origin.
+    fetch("/health", { cache: "no-store" })
       .then((res) => {
         if (cancelled) return;
         setHealth(res.ok ? "ok" : "down");
@@ -308,6 +348,22 @@ export default function DeployPage() {
         </span>
       </div>
 
+      {siteCodes?.site && (staleCodes.length > 0 || currentCount > 1) && (
+        <div className="ui-notice ui-notice--warning" style={{ marginBottom: "1rem" }} role="status">
+          <strong>
+            {staleCodes.length > 0
+              ? `We found ${staleCodes.length === 1 ? "an old Ferry code" : `${staleCodes.length} old Ferry codes`} on ${siteCodes.site.replace(/^https?:\/\//, "")}.`
+              : `Your Ferry code is on ${siteCodes.site.replace(/^https?:\/\//, "")} ${currentCount} times.`}
+          </strong>{" "}
+          {staleCodes.length > 0
+            ? `${staleCodes.length === 1 ? "It points" : "They point"} to an address or workspace that isn't yours any more, which slows the page down. Remove ${staleCodes.length === 1 ? "it" : "them"} from your website and keep only the code below:`
+            : "Keep just one copy of it."}
+          {staleCodes.map((c, i) => (
+            <pre key={i} className="ui-mono-box" style={{ marginTop: 8, whiteSpace: "pre-wrap", wordBreak: "break-all" }}>{c.html}</pre>
+          ))}
+        </div>
+      )}
+
       <div className="dp-grid">
         <div style={{ display: "flex", flexDirection: "column", gap: "1rem", minWidth: 0 }}>
           {/* Step 1 */}
@@ -346,17 +402,28 @@ export default function DeployPage() {
                   wordBreak: "break-all",
                 }}
               >
-                <span style={{ color: "#8f8f8f" }}>&lt;script</span> <span style={{ color: "#e7e5e1" }}>src</span>=<span style={{ color: "#a7d7b8" }}>&quot;{backendOrigin}/static/embed.js&quot;</span>
-                {"\n        "}<span style={{ color: "#e7e5e1" }}>data-api</span>=<span style={{ color: "#a7d7b8" }}>&quot;{backendOrigin}&quot;</span>
-                {tenantSlug && (
-                  <>
-                    {"\n        "}<span style={{ color: "#e7e5e1" }}>data-tenant</span>=<span style={{ color: "#a7d7b8" }}>&quot;{tenantSlug}&quot;</span>
-                  </>
-                )}
+                <span style={{ color: "#8f8f8f" }}>&lt;script</span>
+                {snippetAttrs.map(([k, v], i) => (
+                  <span key={k}>
+                    {i === 0 ? " " : "\n        "}
+                    <span style={{ color: "#e7e5e1" }}>{k}</span>=<span style={{ color: "#a7d7b8" }}>&quot;{v}&quot;</span>
+                  </span>
+                ))}
                 <span style={{ color: "#8f8f8f" }}>&gt;&lt;/script&gt;</span>
               </pre>
             </div>
             {copyError && <div style={{ marginTop: 8, fontSize: "0.8rem", color: "var(--error)" }}>{copyError}</div>}
+            {release && (
+              <label className="ui-check" style={{ marginTop: 12 }}>
+                <input type="checkbox" checked={locked} onChange={(e) => setLocked(e.target.checked)} />
+                <span>
+                  Locked version with an integrity check
+                  <span className="ui-check__note">
+                    For security reviews that require Subresource Integrity. This code always loads this exact version of the chat, so copy a new code here to get later improvements.
+                  </span>
+                </span>
+              </label>
+            )}
           </div>
 
           {/* Step 2 */}

@@ -12,7 +12,20 @@ const BACKEND_URL =
 const STATIC_BACKEND_URL = process.env.STATIC_BACKEND_URL || BACKEND_URL;
 
 // The Content-Security-Policy is set per request in proxy.ts (it needs a fresh nonce each time).
+
+// The dashboard's own public address. Vercel's cache otherwise adds "Access-Control-Allow-Origin: *"
+// to pages and files (flagged by the Nov 2026 security scan); naming our own origin replaces it.
+const SITE_ORIGIN = (() => {
+  const u = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+  try {
+    return u ? new URL(u).origin : "";
+  } catch {
+    return "";
+  }
+})();
+
 const securityHeaders = [
+  ...(SITE_ORIGIN ? [{ key: "Access-Control-Allow-Origin", value: SITE_ORIGIN }, { key: "Vary", value: "Origin" }] : []),
   {
     key: "X-Content-Type-Options",
     value: "nosniff",

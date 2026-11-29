@@ -320,7 +320,8 @@ export default function WorkspaceLayout({
         .ws-menu-out { color: #dc2626; }
         [data-theme="dark"] .ws-av { background: #2b2b2b !important; color: #e7e5e1 !important; }
         .ws-menu-out:hover { color: #dc2626; background: rgba(239,68,68,.06); }
-        @media (max-width: 767px) {
+        /* Phones and portrait tablets: the sidebar becomes a slide-in menu. */
+        @media (max-width: 899px) {
           .workspace-sidebar {
             position: fixed !important;
             top: 0 !important;
@@ -339,7 +340,7 @@ export default function WorkspaceLayout({
             display: flex !important;
           }
         }
-        @media (min-width: 768px) {
+        @media (min-width: 900px) {
           .workspace-sidebar {
             transform: none !important;
           }

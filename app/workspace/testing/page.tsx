@@ -322,7 +322,7 @@ export default function TestingPage() {
           flexWrap: "wrap",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem 0.75rem", flexWrap: "wrap", minWidth: 0 }}>
           <h1
             style={{
               fontSize: isDrawer ? "1.3rem" : "1.75rem",
@@ -1396,7 +1396,21 @@ export default function TestingPage() {
             transform: translateY(0);
           }
         }
-        @media (max-width: 900px) {
+        /* Small laptops: a narrower test chat so both columns fit. */
+        @media (min-width: 1101px) and (max-width: 1280px) {
+          .idle-view .desktop-test-chat-col {
+            flex: 0 0 380px !important;
+            width: 380px !important;
+          }
+          .idle-view .config-column {
+            min-width: 0 !important;
+          }
+          .idle-view {
+            gap: 1.5rem !important;
+          }
+        }
+        /* Phones and tablets (incl. landscape): settings on top, test chat opens from the bottom bar. */
+        @media (max-width: 1100px) {
           .desktop-test-chat-col {
             display: none !important;
           }
@@ -1405,6 +1419,11 @@ export default function TestingPage() {
           }
           .agent-setup-grid {
             flex-direction: column !important;
+          }
+          .config-column {
+            min-width: 0 !important;
+            width: 100% !important;
+            flex: 1 1 auto !important;
           }
           .role-tabs-grid {
             grid-template-columns: repeat(2, 1fr) !important;

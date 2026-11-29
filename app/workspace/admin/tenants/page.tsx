@@ -431,7 +431,7 @@ export default function TenantsAdminPage() {
             <div style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: 4 }}>Try another search or filter.</div>
           </div>
         ) : (
-          <div style={{ overflowX: "auto" }}>
+          <div style={{ overflowX: "auto", position: "relative" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.875rem" }}>
               <thead>
                 <tr style={{ color: "var(--text-muted)", fontSize: "0.74rem" }}>

@@ -563,19 +563,22 @@ export default function DashboardPage() {
           .conversation-cell-msg {
             padding: 0 !important;
             width: 100% !important;
-            padding-right: 5rem !important;
+            padding-right: 0 !important;
           }
           .conversation-cell-result {
             padding: 0 !important;
             width: 100% !important;
           }
+          /* Score gets its own line under the title (it is too wide to sit beside it). */
           .conversation-cell-score {
-            position: absolute !important;
-            top: 1rem !important;
-            right: 1rem !important;
-            padding: 0 !important;
-            width: auto !important;
-            text-align: right !important;
+            padding: 0.15rem 0 0 !important;
+            width: 100% !important;
+            text-align: left !important;
+          }
+          .conversation-cell-score > div {
+            display: flex !important;
+            justify-content: space-between !important;
+            width: 100% !important;
           }
           .drawer-grid {
             grid-template-columns: 1fr !important;
@@ -1423,6 +1426,8 @@ export default function DashboardPage() {
                                   display: "flex",
                                   justifyContent: "space-between",
                                   alignItems: "center",
+                                  flexWrap: "wrap",
+                                  gap: "0.5rem",
                                   marginBottom: "0.9rem",
                                   paddingBottom: "0.75rem",
                                   borderBottom: "1px solid var(--border)",
@@ -1452,6 +1457,7 @@ export default function DashboardPage() {
                                       border: "1px solid var(--border)",
                                       borderRadius: 999,
                                       padding: "2px 9px",
+                                      whiteSpace: "nowrap",
                                     }}
                                   >
                                     {session.messageCount}{" "}

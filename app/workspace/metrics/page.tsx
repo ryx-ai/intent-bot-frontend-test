@@ -351,6 +351,7 @@ export default function MetricsPage() {
           <KindIcon kind={metricKind(metric.description)} />
           <div style={{ minWidth: 0, flex: 1 }}>
             <div
+              className="mt-name"
               style={{
                 fontSize: "0.95rem",
                 fontWeight: 600,
@@ -402,6 +403,7 @@ export default function MetricsPage() {
               {KIND_LABEL[metricKind(metric.description)]}
             </span>
             <span
+              className="mt-status"
               title={metric.display_on_dashboard ? "Shown as a column in Chatbot Analytics" : "Not shown in Chatbot Analytics"}
               style={{
                 display: "inline-flex",
@@ -418,7 +420,7 @@ export default function MetricsPage() {
               }}
             >
               <span aria-hidden style={{ width: 6, height: 6, borderRadius: "50%", background: metric.display_on_dashboard ? "#10b981" : "#cbd5e1" }} />
-              {metric.display_on_dashboard ? "Shown" : "Hidden"}
+              <span className="mt-status-text">{metric.display_on_dashboard ? "Shown" : "Hidden"}</span>
             </span>
 
             <button className="ui-btn ui-btn--secondary ui-btn--sm"
@@ -683,6 +685,12 @@ export default function MetricsPage() {
         .mt-card:hover { border-color: #cbd5e1 !important; }
         @media (max-width: 1100px) { .mt-grid { grid-template-columns: minmax(0, 1fr); } }
         @media (max-width: 640px) { .mt-kind { display: none; } }
+        @media (max-width: 480px) {
+          .mt-name { white-space: normal !important; overflow-wrap: anywhere; }
+          .mt-status { padding: 0.45rem !important; }
+          .mt-status-text { display: none; }
+          .metrics-row-header { gap: 0.7rem !important; }
+        }
         @media (max-width: 640px) {
           .metrics-page-wrap {
             padding: 1rem !important;

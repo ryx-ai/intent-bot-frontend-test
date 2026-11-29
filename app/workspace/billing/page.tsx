@@ -282,7 +282,7 @@ export default function BillingPage() {
           .bl-plan:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(15,23,42,.10) !important; }
           .bl-current { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
           .bl-limits { display: flex; gap: 1rem; }
-          @media (max-width: 640px) { .bl-limits { width: 100%; } .bl-limits > div { flex: 1; } }
+          @media (max-width: 640px) { .bl-limits { width: 100%; gap: 0.6rem; } .bl-limits > div { flex: 1 1 0; } }
         `}</style>
 
         <div style={{ marginBottom: "1.5rem" }}>
@@ -318,7 +318,7 @@ export default function BillingPage() {
               { k: "Chat messages", v: formatLimit(subStatus?.plan?.max_monthly_messages ?? 100, "/ month") },
               { k: "Files", v: formatLimit(subStatus?.plan?.max_kb_files ?? 3, "") },
             ].map((x) => (
-              <div key={x.k} style={{ padding: "0.75rem 1rem", border: "1px solid var(--border)", borderRadius: 12, minWidth: 140 }}>
+              <div key={x.k} style={{ padding: "0.75rem 1rem", border: "1px solid var(--border)", borderRadius: 12, minWidth: 0 }}>
                 <div style={{ fontSize: "0.74rem", color: "var(--text-muted)" }}>{x.k}</div>
                 <div style={{ fontSize: "1.05rem", fontWeight: 650, color: "var(--text-primary)", marginTop: 2, fontVariantNumeric: "tabular-nums" }}>{x.v.trim()}</div>
               </div>

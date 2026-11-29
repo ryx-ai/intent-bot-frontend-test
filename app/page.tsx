@@ -120,11 +120,10 @@ function AuthPageInner() {
           if (btnDiv) {
             btnDiv.innerHTML = "";
             // Same width and corners as the email/password fields (Google
-            // allows 200-400px wide); dark style in dark mode.
+            // allows 200-400px wide). The form side is always white, so always the light style.
             const fullWidth = Math.max(200, Math.min(400, Math.round(btnDiv.getBoundingClientRect().width || 400)));
-            const dark = document.documentElement.getAttribute("data-theme") === "dark";
             accountsId.renderButton(btnDiv, {
-              theme: dark ? "filled_black" : "outline",
+              theme: "outline",
               size: "large",
               width: String(fullWidth),
               text: mode === "signin" ? "signin_with" : "signup_with",
@@ -234,56 +233,27 @@ function AuthPageInner() {
           --lg-text: #0b1020; --lg-muted: #6b7387; --lg-faint: #959cad; --lg-label: #2f3648;
           --lg-surface: #ffffff; --lg-side: #f5f6fa; --lg-soft: #eceef5; --lg-line: #e3e6ee;
           --lg-input-bg: #ffffff; --lg-brand: #0b0e16; --lg-ok-soft: #ecfdf5;
-          position: relative; isolation: isolate; overflow: hidden; min-height: 100vh;
-          display: flex; align-items: center; justify-content: center;
-          --lg-halo-1: rgba(109,124,255,.16); --lg-halo-2: rgba(47,191,165,.10); --lg-dots: rgba(11,16,32,.07);
-          background:
-            radial-gradient(55% 60% at 22% 38%, var(--lg-halo-1), transparent 70%),
-            radial-gradient(45% 50% at 82% 70%, var(--lg-halo-2), transparent 70%),
-            var(--lg-side);
+          min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--lg-surface);
         }
-        [data-theme="dark"] .lg-wrap {
-          --lg-primary: #f1f2f6; --lg-on-primary: #0b0d12; --lg-primary-hover: #ffffff;
-          --lg-text: #f1f2f6; --lg-muted: #a3a9b8; --lg-faint: #6f7687; --lg-label: #c8ccd6;
-          --lg-surface: #11141b; --lg-side: #08090d; --lg-soft: #161a24; --lg-line: #1e232e;
-          --lg-input-bg: #0b0d13; --lg-brand: #0b0e16; --lg-ok-soft: rgba(16,185,129,.12);
-          --lg-halo-1: rgba(124,140,255,.24); --lg-halo-2: rgba(57,208,180,.12); --lg-dots: rgba(255,255,255,.05);
-        }
-        /* Scene behind the centred card: logo, product screens and selling points. */
-        .lg-scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-        .lg-scene::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(var(--lg-dots) 1px, transparent 1px); background-size: 22px 22px;
-          mask-image: radial-gradient(75% 70% at 50% 50%, #000 30%, transparent 85%); -webkit-mask-image: radial-gradient(75% 70% at 50% 50%, #000 30%, transparent 85%); }
-        .lg-top { position: absolute; top: 34px; left: 44px; right: 44px; display: flex; align-items: center; justify-content: space-between; gap: 24px; pointer-events: auto; }
-        [data-theme="dark"] .lg-top img { filter: invert(1) brightness(1.6); }
-        .lg-tagline { font-size: 13px; color: var(--lg-muted); max-width: 440px; text-align: right; }
-        .lg-points { position: absolute; left: 0; right: 0; bottom: 30px; display: flex; justify-content: center; gap: 26px; flex-wrap: wrap; font-size: 13px; color: var(--lg-muted); }
-        .lg-dev { position: absolute; top: 50%; }
+        .lg-brand { position: relative; overflow: hidden; background: radial-gradient(70% 60% at 85% 20%, rgba(124,140,255,.28), transparent 70%), radial-gradient(55% 45% at 15% 95%, rgba(57,208,180,.14), transparent 70%), var(--lg-brand); color: #e2e8f0; padding: 44px 56px; display: flex; flex-direction: column; justify-content: space-between; }
+        .lg-brand::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px); background-size: 22px 22px; pointer-events: none; }
+        /* Product screens in the dark panel: upright tablet with the phone resting in front. */
+        .lg-stage { position: relative; width: 450px; max-width: 100%; height: 470px; margin: 34px auto 0; }
+        .lg-dev { position: absolute; }
         .lg-dev .bez { position: relative; background: #050607; box-shadow: 0 0 0 1.5px #8a909c, 0 0 0 5px #3a3f4a, 0 0 0 6px #15181e, 0 40px 80px -20px rgba(0,0,0,.6), 0 18px 30px -12px rgba(0,0,0,.45); }
-        .lg-dev img { display: block; width: 100%; height: auto; }
         .lg-dev .bez::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(125deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 28%, transparent 45%); }
-        /* Mirrored pair: same gap from the card, same height, opposite tilt. */
-        .lg-dev--tab { width: 400px; right: calc(50% + 270px); transform: translateY(-50%) rotate(-3deg); }
-        .lg-dev--tab .bez { border-radius: 30px; padding: 14px; }
+        .lg-dev img { display: block; width: 100%; height: auto; }
+        .lg-dev--tab { left: 0; top: 0; width: 300px; transform: rotate(-3deg); }
+        .lg-dev--tab .bez { border-radius: 26px; padding: 12px; }
         .lg-dev--tab img { border-radius: 12px; }
-        .lg-dev--phone { width: 268px; left: calc(50% + 270px); transform: translateY(-50%) rotate(3deg); }
-        .lg-dev--phone .bez { border-radius: 40px; padding: 9px; }
-        .lg-dev--phone .scr { border-radius: 32px; overflow: hidden; background: #ffffff; padding-top: 34px; }
-        .lg-dev--phone img { border-radius: 0; }
-        .lg-dev--phone .island { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: 30%; height: 18px; border-radius: 999px; background: #000; z-index: 2; }
-        .lg-side { position: relative; z-index: 2; width: 100%; display: flex; align-items: center; justify-content: center; padding: 96px 20px; }
-        .lg-card {
-          width: 100%; max-width: 440px; padding: 36px 34px; border-radius: 26px;
-          background: color-mix(in srgb, var(--lg-surface) 92%, transparent); border: 1px solid var(--lg-line);
-          backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-          box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 30px 80px -28px rgba(11,16,32,.35);
-        }
-        [data-theme="dark"] .lg-card { box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 40px 100px -30px rgba(0,0,0,.85), 0 0 0 1px rgba(124,140,255,.06); }
-        /* Screens sit beside the card, never under it; they shrink with the window. */
-        @media (max-width: 1700px) { .lg-dev--tab { width: 360px; right: calc(50% + 260px); } .lg-dev--phone { width: 242px; left: calc(50% + 260px); } }
-        @media (max-width: 1460px) { .lg-dev--tab { width: 320px; right: calc(50% + 250px); } .lg-dev--phone { width: 215px; left: calc(50% + 250px); } }
-        @media (max-width: 1300px) { .lg-dev--tab { width: 280px; right: calc(50% + 245px); } .lg-dev--phone { width: 188px; left: calc(50% + 245px); } }
-        @media (max-width: 1180px), (max-height: 640px) { .lg-dev { display: none; } }
-        @media (max-width: 760px) { .lg-tagline { display: none; } .lg-top { top: 22px; left: 20px; right: 20px; } .lg-points { position: static; } }
+        .lg-dev--phone { left: 250px; top: 46px; width: 190px; transform: rotate(4deg); z-index: 2; }
+        .lg-dev--phone .bez { border-radius: 34px; padding: 8px; }
+        .lg-dev--phone .scr { border-radius: 27px; overflow: hidden; background: #ffffff; padding-top: 28px; }
+        .lg-dev--phone .island { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); width: 30%; height: 15px; border-radius: 999px; background: #000; z-index: 2; }
+        @media (max-height: 900px) { .lg-stage { width: 345px; height: 360px; margin-top: 26px; } .lg-dev--tab { width: 230px; } .lg-dev--phone { left: 192px; top: 36px; width: 146px; } .lg-dev--phone .scr { padding-top: 22px; } .lg-dev--phone .island { top: 12px; height: 12px; } }
+        @media (max-height: 740px) { .lg-stage { display: none; } }
+        .lg-side { display: flex; align-items: center; justify-content: center; padding: 40px 24px; background: var(--lg-side); }
+        .lg-card { width: 100%; max-width: 400px; }
         .lg-input { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--lg-line); padding: 12px 14px; font-size: 14px; color: var(--lg-text); background: var(--lg-input-bg); outline: none; font-family: inherit; transition: border-color .15s, box-shadow .15s; }
         .lg-input::placeholder { color: var(--lg-faint); }
         .lg-input:focus { border-color: var(--lg-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lg-text) 10%, transparent); }
@@ -294,44 +264,54 @@ function AuthPageInner() {
         .lg-primary:hover:not(:disabled) { background: var(--lg-primary-hover) !important; }
         .lg-primary:active:not(:disabled) { transform: scale(.99); }
         .lg-tab { flex: 1; padding: 9px 0; font-size: 13px; font-weight: 600; border-radius: 9px; border: none; cursor: pointer; font-family: inherit; transition: all .15s; }
-        @media (max-width: 560px) {
-          .lg-wrap { align-items: flex-start; }
-          .lg-side { padding: 84px 14px 28px; }
-          .lg-card { padding: 28px 22px; border-radius: 22px; }
-          .lg-points { display: none; }
+                @media (max-width: 900px) {
+          .lg-wrap { grid-template-columns: 1fr; }
+          .lg-brand { display: none; }
+          .lg-mobile-logo { display: block !important; }
         }
       `}</style>
 
       <div className="lg-wrap">
-        {/* Scene: logo, product screens around the card, selling points */}
-        <aside className="lg-scene">
-          <div className="lg-top">
+        {/* Brand panel */}
+        <aside className="lg-brand">
+          <div style={{ position: "relative" }}>
             <Image
-              src="/ferry/svg/ferry-horizontal-black.svg"
+              src="/ferry/svg/ferry-horizontal-white.svg"
               alt="Ferry by RYX AI"
               width={150}
               height={34}
-              style={{ width: "auto", height: 32 }}
+              style={{ width: "auto", height: 34 }}
               priority
             />
-            <span className="lg-tagline">An assistant on your website that answers, sells and books.</span>
           </div>
 
-          <div className="lg-dev lg-dev--tab" aria-hidden>
-            <div className="bez">
-              <Image src="/ferry/showcase/dashboard-tablet.jpg" alt="" width={820} height={1180} priority />
-            </div>
-          </div>
-          <div className="lg-dev lg-dev--phone" aria-hidden>
-            <div className="bez">
-              <span className="island" />
-              <div className="scr">
-                <Image src="/ferry/showcase/chat-phone.jpg" alt="" width={540} height={1169} priority />
+          <div style={{ position: "relative" }}>
+            <h2 style={{ maxWidth: 460, fontSize: 34, lineHeight: 1.15, fontWeight: 700, letterSpacing: "-0.03em", color: "#ffffff", margin: 0 }}>
+              An assistant on your website that answers, sells and books.
+            </h2>
+            <p style={{ maxWidth: 460, fontSize: 15, lineHeight: 1.6, color: "#94a3b8", margin: "14px 0 0" }}>
+              Teach it about your business once. It talks to every visitor, day and night.
+            </p>
+
+            {/* Product screens: the dashboard on a tablet, the customer chat on a phone */}
+            <div className="lg-stage" aria-hidden>
+              <div className="lg-dev lg-dev--tab">
+                <div className="bez">
+                  <Image src="/ferry/showcase/dashboard-tablet.jpg" alt="" width={820} height={1180} priority />
+                </div>
+              </div>
+              <div className="lg-dev lg-dev--phone">
+                <div className="bez">
+                  <span className="island" />
+                  <div className="scr">
+                    <Image src="/ferry/showcase/chat-phone.jpg" alt="" width={540} height={1169} priority />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="lg-points">
+          <div style={{ position: "relative", display: "flex", gap: 22, flexWrap: "wrap", fontSize: 13, color: "#94a3b8" }}>
             {["Set up in minutes", "Works on any website", "Free trial, no card"].map((t) => (
               <span key={t} style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -346,6 +326,17 @@ function AuthPageInner() {
         {/* Form side */}
         <main className="lg-side">
           <div className="lg-card">
+            <div className="lg-mobile-logo" style={{ display: "none", textAlign: "center", marginBottom: 26 }}>
+              <Image
+                src="/ferry/svg/ferry-horizontal-black.svg"
+                alt="Ferry by RYX AI"
+                width={150}
+                height={34}
+                style={{ width: "auto", height: 34, margin: "0 auto" }}
+                priority
+              />
+            </div>
+
             {challenge ? (
               <form onSubmit={handleCode}>
                 <div style={{ marginBottom: 22 }}>

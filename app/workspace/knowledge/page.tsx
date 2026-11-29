@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { ConfirmDialog } from "../_components/ConfirmDialog";
 import { SkeletonBlock, Spinner } from "../_components/Loader";
+import { Badge, Button, Input, PageHeader } from "../_components/ui";
 import type { SubscriptionStatus } from "@/lib/types";
 
 interface KBFile {
@@ -535,9 +536,7 @@ export default function KnowledgeLakePage() {
         .kn-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
         .kn-stat { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 1rem 1.15rem; display: flex; align-items: center; gap: .85rem; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 6px 20px rgba(15,23,42,.03); }
         .kn-ico { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-secondary); }
-        .kn-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 1.5rem; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 6px 20px rgba(15,23,42,.035); display: flex; flex-direction: column; }
-        .kn-btn-dark { display: inline-flex; align-items: center; gap: .5rem; padding: .62rem 1.2rem; border-radius: 10px; border: none; background: var(--ink); color: #fff; font: inherit; font-weight: 600; font-size: .86rem; cursor: pointer; box-shadow: 0 4px 12px rgba(15,23,42,.18); transition: transform .15s, box-shadow .15s; }
-        .kn-btn-dark:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(15,23,42,.22); }
+        .kn-card { display: flex; flex-direction: column; }
         @media (max-width: 1080px) { .kn-grid { grid-template-columns: minmax(0, 1fr); } }
         .kn-card { min-width: 0; overflow-wrap: anywhere; }
         @media (max-width: 640px) { .kn-card { padding: 1.15rem; } }
@@ -553,14 +552,12 @@ export default function KnowledgeLakePage() {
       `}</style>
 
       {/* ── Page Header ── */}
-      <header style={{ marginBottom: "2rem" }}>
-        <h1 style={{ margin: "0 0 0.35rem 0", fontSize: "1.75rem", fontWeight: 700, color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
-          What your assistant knows
-        </h1>
-        <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.95rem" }}>
-          Your assistant answers customers using these files and website pages.
-        </p>
-      </header>
+      <div style={{ marginBottom: "2rem" }}>
+        <PageHeader
+          title="What your assistant knows"
+          description="Your assistant answers customers using these files and website pages."
+        />
+      </div>
 
       {/* ── At a glance ── */}
       <div className="kn-stats">
@@ -605,7 +602,7 @@ export default function KnowledgeLakePage() {
       {/* ══════════════════════════════════════════════════════════
           CARD 1: Files
       ══════════════════════════════════════════════════════════ */}
-      <div className="kn-card">
+      <div className="ui-card ui-card--raised kn-card">
         {/* Card Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem", marginBottom: "1.25rem" }}>
           <div>
@@ -621,18 +618,7 @@ export default function KnowledgeLakePage() {
             <div style={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap: 6 }}>
               <div style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text-secondary)", display: "flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}>
                 {isUnlimited ? `${files.length} files used` : `${files.length} of ${maxKbFiles} used`}
-                <span
-                  style={{
-                    fontSize: "0.7rem",
-                    fontWeight: 600,
-                    color: "var(--text-secondary)",
-                    border: "1px solid var(--border)",
-                    borderRadius: 999,
-                    padding: "2px 8px",
-                  }}
-                >
-                  {subStatus?.plan?.name || (isTrial ? "Trial" : "Plan")}
-                </span>
+                <Badge tone="grey">{subStatus?.plan?.name || (isTrial ? "Trial" : "Plan")}</Badge>
               </div>
               {!isUnlimited && maxKbFiles > 0 && (
                 <div style={{ height: 4, background: "var(--bg-hover)", borderRadius: 9999, overflow: "hidden", width: "100%" }}>
@@ -650,20 +636,7 @@ export default function KnowledgeLakePage() {
             </div>
 
             {canGetMore && (
-              <Link
-                href="/workspace/billing"
-                style={{
-                  color: "var(--text-primary)",
-                  fontWeight: 600,
-                  fontSize: "0.8rem",
-                  textDecoration: "none",
-                  padding: "0.35rem 0.75rem",
-                  borderRadius: 999,
-                  border: "1px solid var(--border)",
-                  background: "var(--bg-card)",
-                  transition: "border-color 0.15s",
-                }}
-              >
+              <Link href="/workspace/billing" className="ui-btn ui-btn--secondary ui-btn--sm ui-btn--round">
                 Get more
               </Link>
             )}
@@ -705,20 +678,7 @@ export default function KnowledgeLakePage() {
             <div style={{ fontSize: "0.84rem", color: "var(--text-secondary)", marginBottom: "0.9rem" }}>
               Remove a file to add another, or upgrade for more.
             </div>
-            <Link
-              href="/workspace/billing"
-              style={{
-                display: "inline-block",
-                padding: "0.45rem 1rem",
-                background: "var(--ink)",
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: "0.84rem",
-                borderRadius: 6,
-                textDecoration: "none",
-                boxShadow: "var(--shadow-sm)",
-              }}
-            >
+            <Link href="/workspace/billing" className="ui-btn ui-btn--primary ui-btn--sm">
               See plans
             </Link>
           </div>
@@ -770,7 +730,7 @@ export default function KnowledgeLakePage() {
             <div style={{ fontSize: "0.85rem", color: "var(--text-muted)", maxWidth: 400, margin: "0 auto 1.25rem auto", lineHeight: 1.55 }}>
               A price list, brochure or FAQ is a great start. Drag it here or choose it from your computer.
             </div>
-            <button type="button" className="kn-btn-dark" onClick={() => inputRef.current?.click()}>
+            <button type="button" className="ui-btn ui-btn--primary" onClick={() => inputRef.current?.click()}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M12 5v14M5 12h14" />
               </svg>
@@ -885,30 +845,11 @@ export default function KnowledgeLakePage() {
                   </div>
 
                   <button
+                    type="button"
+                    className="ui-icon-btn ui-icon-btn--danger-hover"
                     onClick={() => handleDelete(f.filename)}
                     disabled={isDeleting}
                     aria-label={`Remove ${f.filename}`}
-                    style={{
-                      background: "transparent",
-                      border: "none",
-                      color: "var(--text-muted)",
-                      cursor: isDeleting ? "not-allowed" : "pointer",
-                      padding: "0.45rem",
-                      borderRadius: 8,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      transition: "background 0.15s, color 0.15s",
-                      opacity: isDeleting ? 0.5 : 1,
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(239, 68, 68, 0.08)";
-                      e.currentTarget.style.color = "var(--error)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "transparent";
-                      e.currentTarget.style.color = "var(--text-muted)";
-                    }}
                   >
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="3 6 5 6 21 6" />
@@ -925,7 +866,7 @@ export default function KnowledgeLakePage() {
       {/* ══════════════════════════════════════════════════════════
           CARD 2: Your website
       ══════════════════════════════════════════════════════════ */}
-      <div className="kn-card">
+      <div className="ui-card ui-card--raised kn-card">
         {/* Card Header */}
         <div style={{ marginBottom: "1.25rem" }}>
           <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--text-primary)" }}>
@@ -977,20 +918,7 @@ export default function KnowledgeLakePage() {
               </div>
             </div>
 
-            <Link
-              href="/workspace/deploy"
-              style={{
-                display: "inline-block",
-                padding: "0.62rem 1.25rem",
-                borderRadius: 10,
-                background: "var(--ink)",
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: "0.88rem",
-                textDecoration: "none",
-                boxShadow: "var(--shadow-sm)",
-              }}
-            >
+            <Link href="/workspace/deploy" className="ui-btn ui-btn--primary">
               Add chat to my website
             </Link>
 
@@ -1071,21 +999,15 @@ export default function KnowledgeLakePage() {
                       )}
 
                       {primaryWebsite.indexing_status === "stale" && (
-                        <span style={{ padding: "2px 8px", borderRadius: 9999, background: "rgba(245, 158, 11, 0.15)", color: "#d97706", fontWeight: 600 }}>
-                          Out of date
-                        </span>
+                        <Badge tone="amber">Out of date</Badge>
                       )}
 
                       {primaryWebsite.indexing_status === "failed" && (
-                        <span style={{ padding: "2px 8px", borderRadius: 9999, background: "rgba(239, 68, 68, 0.15)", color: "var(--error)", fontWeight: 600 }}>
-                          {"Couldn't read"}
-                        </span>
+                        <Badge tone="red">{"Couldn't read"}</Badge>
                       )}
 
                       {primaryWebsite.indexing_status === "unindexed" && (
-                        <span style={{ padding: "2px 8px", borderRadius: 9999, background: "var(--bg-hover)", color: "var(--text-secondary)", fontWeight: 600 }}>
-                          Not read yet
-                        </span>
+                        <Badge tone="grey">Not read yet</Badge>
                       )}
                     </div>
                   </div>
@@ -1094,108 +1016,42 @@ export default function KnowledgeLakePage() {
                 {/* Right: Actions */}
                 <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }} data-menu-root>
                   {primaryWebsite.indexing_status === "failed" ? (
-                    <button
-                      onClick={() => void handleReindexWebsite(primaryWebsite.id)}
-                      disabled={reindexingWebsiteId === primaryWebsite.id}
-                      style={{
-                        padding: "0.45rem 0.95rem",
-                        borderRadius: 6,
-                        border: "1px solid var(--border)",
-                        background: "var(--bg-card)",
-                        color: "var(--text-primary)",
-                        fontWeight: 600,
-                        fontSize: "0.82rem",
-                        cursor: "pointer",
-                        fontFamily: "inherit",
-                        transition: "all 0.15s ease",
-                      }}
-                    >
+                    <Button variant="secondary" size="sm" onClick={() => void handleReindexWebsite(primaryWebsite.id)} disabled={reindexingWebsiteId === primaryWebsite.id}>
                       Try again
-                    </button>
+                    </Button>
                   ) : (
-                    <button
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() => void handleReindexWebsite(primaryWebsite.id)}
                       disabled={primaryWebsite.indexing_status === "indexing" || primaryWebsite.indexing_status === "queued" || reindexingWebsiteId === primaryWebsite.id}
-                      style={{
-                        padding: "0.45rem 0.95rem",
-                        borderRadius: 6,
-                        border: "1px solid var(--border)",
-                        background: "var(--bg-card)",
-                        color: "var(--text-primary)",
-                        fontWeight: 600,
-                        fontSize: "0.82rem",
-                        cursor: (primaryWebsite.indexing_status === "indexing" || primaryWebsite.indexing_status === "queued") ? "not-allowed" : "pointer",
-                        fontFamily: "inherit",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 6,
-                        opacity: (primaryWebsite.indexing_status === "indexing" || primaryWebsite.indexing_status === "queued") ? 0.6 : 1,
-                        transition: "all 0.15s ease",
-                      }}
                     >
                       <span>↻</span> Read again
-                    </button>
+                    </Button>
                   )}
 
                   {/* Three dots menu */}
                   <div style={{ position: "relative" }}>
-                    <button
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className={websiteMenuOpen ? "is-open" : undefined}
                       onClick={() => setWebsiteMenuOpen(!websiteMenuOpen)}
                       aria-label="More options"
-                      style={{
-                        padding: "0.45rem 0.65rem",
-                        borderRadius: 6,
-                        border: "1px solid var(--border)",
-                        background: websiteMenuOpen ? "var(--bg-hover)" : "var(--bg-card)",
-                        color: "var(--text-primary)",
-                        fontWeight: 700,
-                        fontSize: "0.9rem",
-                        cursor: "pointer",
-                        fontFamily: "inherit",
-                      }}
                     >
                       ···
-                    </button>
+                    </Button>
 
                     {websiteMenuOpen && (
-                      <div
-                        style={{
-                          position: "absolute",
-                          right: 0,
-                          top: "calc(100% + 4px)",
-                          background: "var(--bg-card)",
-                          border: "1px solid var(--border)",
-                          borderRadius: 8,
-                          boxShadow: "var(--shadow-md)",
-                          padding: "0.35rem",
-                          zIndex: 20,
-                          minWidth: 140,
-                        }}
-                      >
+                      <div className="ui-menu" style={{ minWidth: 140 }}>
                         <button
+                          type="button"
+                          className="ui-menu__item ui-menu__item--danger"
                           onClick={() => {
                             setWebsiteMenuOpen(false);
                             setConfirmDeleteWebsite(primaryWebsite);
                           }}
                           disabled={deletingWebsiteId === primaryWebsite.id}
-                          style={{
-                            width: "100%",
-                            textAlign: "left",
-                            padding: "0.5rem 0.75rem",
-                            borderRadius: 5,
-                            border: "none",
-                            background: "transparent",
-                            color: "var(--error)",
-                            fontSize: "0.82rem",
-                            fontWeight: 600,
-                            cursor: "pointer",
-                            fontFamily: "inherit",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 6,
-                          }}
-                          onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(239, 68, 68, 0.1)")}
-                          onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                         >
                           Disconnect
                         </button>
@@ -1224,18 +1080,7 @@ export default function KnowledgeLakePage() {
               )}
 
               {primaryWebsite.indexing_status === "failed" && (
-                <div
-                  style={{
-                    marginTop: "0.85rem",
-                    padding: "0.7rem 0.85rem",
-                    borderRadius: 10,
-                    background: "rgba(239,68,68,0.06)",
-                    border: "1px solid rgba(239,68,68,0.18)",
-                    fontSize: "0.82rem",
-                    lineHeight: 1.55,
-                    color: "var(--text-secondary)",
-                  }}
-                >
+                <div className="ui-notice ui-notice--error-soft" style={{ marginTop: "0.85rem" }}>
                   <strong style={{ color: "var(--text-primary)" }}>We couldn&apos;t read your website last time.</strong>{" "}
                   {/javascript|meaningful content/i.test(primaryWebsite.last_crawl_error || "")
                     ? "It loads its content slowly, and we stopped before it appeared. Press Try again."
@@ -1258,33 +1103,16 @@ export default function KnowledgeLakePage() {
               </div>
             </div>
 
-            <button
-              onClick={() => setShowManualUrl(!showManualUrl)}
-              style={{
-                background: showManualUrl ? "var(--bg-hover)" : "var(--bg-card)",
-                border: "1px solid var(--border)",
-                color: "var(--text-primary)",
-                padding: "0.45rem 0.95rem",
-                borderRadius: 8,
-                fontSize: "0.82rem",
-                fontWeight: 600,
-                cursor: "pointer",
-                fontFamily: "inherit",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                transition: "all 0.15s ease",
-              }}
-            >
+            <Button variant="secondary" size="sm" className={showManualUrl ? "is-open" : undefined} onClick={() => setShowManualUrl(!showManualUrl)}>
               {showManualUrl ? "✕ Cancel" : "+ Add a single page"}
-            </button>
+            </Button>
           </div>
 
           {/* Add page inline form */}
           {showManualUrl && (
             <div style={{ background: "var(--bg-surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "1.1rem", marginBottom: "1.25rem" }}>
               <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-                <input
+                <Input
                   type="url"
                   value={webUrlInput}
                   onChange={(e) => setWebUrlInput(e.target.value)}
@@ -1293,39 +1121,11 @@ export default function KnowledgeLakePage() {
                   }}
                   placeholder="https://example.com/pricing"
                   disabled={webIndexing}
-                  style={{
-                    flex: 1,
-                    minWidth: 240,
-                    background: "var(--bg-card)",
-                    border: "1px solid var(--border)",
-                    borderRadius: 8,
-                    color: "var(--text-primary)",
-                    fontFamily: "inherit",
-                    fontSize: "0.88rem",
-                    padding: "0.6rem 0.95rem",
-                    outline: "none",
-                    opacity: webIndexing ? 0.6 : 1,
-                  }}
+                  style={{ flex: 1, minWidth: 240, width: "auto", background: "var(--bg-card)" }}
                 />
-                <button
-                  onClick={() => void handleIndexUrl()}
-                  disabled={webIndexing || !webUrlInput.trim()}
-                  style={{
-                    padding: "0.6rem 1.25rem",
-                    borderRadius: 10,
-                    border: "none",
-                    background: "var(--ink)",
-                    color: "#fff",
-                    fontFamily: "inherit",
-                    fontWeight: 600,
-                    fontSize: "0.88rem",
-                    cursor: webIndexing || !webUrlInput.trim() ? "not-allowed" : "pointer",
-                    opacity: webIndexing || !webUrlInput.trim() ? 0.55 : 1,
-                    transition: "opacity 0.15s",
-                  }}
-                >
+                <Button onClick={() => void handleIndexUrl()} disabled={webIndexing || !webUrlInput.trim()}>
                   {webIndexing ? "Adding…" : "Add page"}
-                </button>
+                </Button>
               </div>
 
               <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginTop: "0.75rem", fontSize: "0.82rem", color: "var(--text-secondary)", cursor: "pointer" }}>
@@ -1385,42 +1185,15 @@ export default function KnowledgeLakePage() {
 
                     {/* Desktop actions: Read again button + red trash icon button */}
                     <div className="desktop-only-actions" style={{ alignItems: "center", gap: "0.4rem" }}>
-                      <button
-                        onClick={() => void handleReindexUrl(u.url)}
-                        disabled={isReindexing || isDeleting}
-                        style={{
-                          padding: "0.35rem 0.75rem",
-                          borderRadius: 6,
-                          border: "1px solid var(--border)",
-                          background: "var(--bg-card)",
-                          color: "var(--text-primary)",
-                          fontWeight: 600,
-                          fontSize: "0.8rem",
-                          cursor: isReindexing || isDeleting ? "not-allowed" : "pointer",
-                          fontFamily: "inherit",
-                          opacity: isReindexing || isDeleting ? 0.5 : 1,
-                        }}
-                      >
+                      <Button variant="secondary" size="sm" onClick={() => void handleReindexUrl(u.url)} disabled={isReindexing || isDeleting}>
                         {isReindexing ? "Reading…" : "Read again"}
-                      </button>
+                      </Button>
                       <button
+                        type="button"
+                        className="ui-icon-btn ui-icon-btn--danger"
                         onClick={() => setConfirmDeleteUrl(u.url)}
                         disabled={isDeleting || isReindexing}
                         aria-label={`Remove ${u.url}`}
-                        style={{
-                          background: "transparent",
-                          border: "none",
-                          color: "var(--error)",
-                          cursor: isDeleting || isReindexing ? "not-allowed" : "pointer",
-                          padding: "0.45rem",
-                          borderRadius: 6,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          opacity: isDeleting || isReindexing ? 0.5 : 1,
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(239, 68, 68, 0.12)")}
-                        onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                       >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <polyline points="3 6 5 6 21 6" />
@@ -1431,80 +1204,37 @@ export default function KnowledgeLakePage() {
 
                     {/* Mobile menu: ··· dropdown */}
                     <div className="mobile-only-menu" style={{ position: "relative" }} data-menu-root>
-                      <button
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className={isMenuOpen ? "is-open" : undefined}
                         onClick={() => setOpenUrlMenu(isMenuOpen ? null : u.url)}
                         aria-label="Page options"
-                        style={{
-                          padding: "0.35rem 0.6rem",
-                          borderRadius: 6,
-                          border: "1px solid var(--border)",
-                          background: isMenuOpen ? "var(--bg-hover)" : "var(--bg-card)",
-                          color: "var(--text-primary)",
-                          fontWeight: 700,
-                          fontSize: "0.85rem",
-                          cursor: "pointer",
-                          fontFamily: "inherit",
-                        }}
                       >
                         ···
-                      </button>
+                      </Button>
 
                       {isMenuOpen && (
-                        <div
-                          style={{
-                            position: "absolute",
-                            right: 0,
-                            top: "calc(100% + 4px)",
-                            background: "var(--bg-card)",
-                            border: "1px solid var(--border)",
-                            borderRadius: 8,
-                            boxShadow: "var(--shadow-md)",
-                            padding: "0.35rem",
-                            zIndex: 20,
-                            minWidth: 120,
-                          }}
-                        >
+                        <div className="ui-menu" style={{ minWidth: 120 }}>
                           <button
+                            type="button"
+                            className="ui-menu__item"
                             onClick={() => {
                               setOpenUrlMenu(null);
                               void handleReindexUrl(u.url);
                             }}
                             disabled={isReindexing || isDeleting}
-                            style={{
-                              width: "100%",
-                              textAlign: "left",
-                              padding: "0.45rem 0.65rem",
-                              borderRadius: 5,
-                              border: "none",
-                              background: "transparent",
-                              color: "var(--text-primary)",
-                              fontSize: "0.82rem",
-                              fontWeight: 600,
-                              cursor: "pointer",
-                              fontFamily: "inherit",
-                            }}
                           >
                             Read again
                           </button>
                           <button
+                            type="button"
+                            className="ui-menu__item ui-menu__item--danger"
                             onClick={() => {
                               setOpenUrlMenu(null);
                               setConfirmDeleteUrl(u.url);
                             }}
                             disabled={isDeleting || isReindexing}
-                            style={{
-                              width: "100%",
-                              textAlign: "left",
-                              padding: "0.45rem 0.65rem",
-                              borderRadius: 5,
-                              border: "none",
-                              background: "transparent",
-                              color: "var(--error)",
-                              fontSize: "0.82rem",
-                              fontWeight: 600,
-                              cursor: "pointer",
-                              fontFamily: "inherit",
-                            }}
                           >
                             Remove
                           </button>

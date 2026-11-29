@@ -145,3 +145,29 @@ textarea.ui-input { resize: vertical; line-height: 1.5; }
 .ui-icon-circle--green { background: rgba(16, 185, 129, 0.15); color: #10b981; }
 .ui-icon-circle--orange { background: rgba(234, 88, 12, 0.15); color: #ea580c; }
 .ui-close:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── customer-page pieces ─────────────────────────────── */
+.ui-card--raised { border-radius: 18px; padding: 1.5rem; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.035); }
+@media (max-width: 640px) { .ui-card--raised { padding: 1.15rem; } }
+.ui-btn--round { border-radius: 999px; }
+.ui-btn.is-open { background: var(--bg-hover); }
+.ui-icon-btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.45rem; border-radius: 8px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; transition: background 0.15s, color 0.15s; }
+.ui-icon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ui-icon-btn--danger { color: var(--error); }
+.ui-icon-btn--danger:hover:not(:disabled), .ui-icon-btn--danger-hover:hover:not(:disabled) { background: rgba(239, 68, 68, 0.1); color: var(--error); }
+.ui-menu { position: absolute; right: 0; top: calc(100% + 4px); background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-md); padding: 0.35rem; z-index: 20; }
+.ui-menu__item { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 0.5rem 0.75rem; border-radius: 5px; border: none; background: transparent; color: var(--text-primary); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.ui-menu__item:hover:not(:disabled) { background: var(--bg-hover); }
+.ui-menu__item:disabled { opacity: 0.5; cursor: not-allowed; }
+.ui-menu__item--danger { color: var(--error); }
+.ui-menu__item--danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.1); }
+.ui-notice--error-soft { padding: 0.7rem 0.85rem; border-radius: 10px; background: rgba(239, 68, 68, 0.06); border-color: rgba(239, 68, 68, 0.18); font-size: 0.82rem; line-height: 1.55; color: var(--text-secondary); }
+.ui-btn--xs { padding: 0.3rem 0.7rem; font-size: 0.74rem; border-radius: 8px; gap: 0.3rem; }
+.ui-btn--secondary.ui-btn--xs { color: var(--text-secondary); }
+.ui-btn--secondary.ui-btn--xs:hover:not(:disabled) { color: var(--text-primary); }
+
+/* ── tabs (filter pills) ──────────────────────────────── */
+.ui-tabs { display: inline-flex; align-items: center; gap: 0.25rem; background: color-mix(in srgb, var(--text-primary) 5%, transparent); border-radius: 10px; padding: 0.25rem; max-width: 100%; overflow-x: auto; }
+.ui-tabs button { padding: 0.4rem 0.85rem; font: inherit; font-size: 0.82rem; font-weight: 500; border-radius: 8px; border: none; cursor: pointer; white-space: nowrap; color: var(--text-secondary); background: transparent; transition: all 0.15s ease; }
+.ui-tabs button:hover { color: var(--text-primary); }
+.ui-tabs button.is-active { font-weight: 600; color: var(--text-primary); background: var(--bg-card); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 1px 1px rgba(15, 23, 42, 0.04); }

@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { SkeletonBlock, Spinner } from "../_components/Loader";
+import { PageHeader } from "../_components/ui";
 
 const ANALYTICS_LIMIT = 500;
 
@@ -585,32 +586,16 @@ export default function DashboardPage() {
       `}</style>
 
       {/* ── Top Header ── */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "1.75rem",
-        }}
-      >
-        <h1
-          style={{
-            margin: 0,
-            fontSize: "1.75rem",
-            fontWeight: 700,
-            color: "var(--text-primary)",
-            letterSpacing: "-0.02em",
-          }}
-        >
-          Conversations
-        </h1>
-
+      <div style={{ marginBottom: "1.75rem" }}>
+      <PageHeader
+        title="Conversations"
+        actions={
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           {/* Export menu */}
           <div style={{ position: "relative" }}>
             <button
               type="button"
-              className="ryx-hbtn"
+              className={`ui-btn ui-btn--secondary${exportMenuOpen ? " is-open" : ""}`}
               onClick={() => setExportMenuOpen((prev) => !prev)}
               disabled={sessions.length === 0 || exportingFormat !== null}
               aria-haspopup="menu"
@@ -726,7 +711,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Refresh */}
-          <button type="button" className="ryx-hbtn" onClick={() => loadData(true)} disabled={loading} title="Refresh">
+          <button type="button" className="ui-btn ui-btn--secondary" onClick={() => loadData(true)} disabled={loading} title="Refresh">
             <svg className={loading ? "ryx-hspin" : undefined} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
               <path d="M21 3v5h-5" />
@@ -735,10 +720,6 @@ export default function DashboardPage() {
           </button>
 
           <style>{`
-            .ryx-hbtn { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem .95rem; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: .85rem; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,.05); transition: border-color .15s, box-shadow .15s, background .15s; }
-            .ryx-hbtn:hover:not(:disabled) { border-color: #cbd5e1; box-shadow: 0 2px 6px rgba(15,23,42,.08); }
-            .ryx-hbtn:disabled { opacity: .55; cursor: not-allowed; }
-            .ryx-hbtn[aria-expanded="true"] { border-color: #cbd5e1; background: var(--bg-surface); }
             .ryx-hspin { animation: ryxHSpin 1s linear infinite; }
             @keyframes ryxHSpin { to { transform: rotate(360deg); } }
             .ryx-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; width: 320px; padding: .35rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 2px 6px rgba(15,23,42,.06), 0 18px 44px rgba(15,23,42,.14); transform-origin: top right; animation: ryxMenuIn .14s ease-out; }
@@ -751,6 +732,8 @@ export default function DashboardPage() {
             @media (max-width: 480px) { .ryx-menu { width: min(320px, calc(100vw - 32px)); } }
           `}</style>
         </div>
+        }
+      />
       </div>
 
       {/* ── Three Summary Metric Cards ── */}
@@ -1059,16 +1042,7 @@ export default function DashboardPage() {
         }}
       >
         {/* Filter Pills */}
-        <div
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "0.25rem",
-            background: "color-mix(in srgb, var(--text-primary) 5%, transparent)",
-            borderRadius: 10,
-            padding: "0.25rem",
-          }}
-        >
+        <div className="ui-tabs" role="tablist">
           {(
             [
               { key: "all", label: `All (${sessions.length})` },
@@ -1086,22 +1060,11 @@ export default function DashboardPage() {
             return (
               <button
                 key={t.key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={isActive ? "is-active" : undefined}
                 onClick={() => setFilter(t.key)}
-                style={{
-                  padding: "0.4rem 0.85rem",
-                  fontSize: "0.82rem",
-                  fontWeight: isActive ? 600 : 500,
-                  fontFamily: "inherit",
-                  borderRadius: 8,
-                  border: "none",
-                  cursor: "pointer",
-                  color: isActive ? "var(--text-primary)" : "var(--text-secondary)",
-                  background: isActive ? "var(--bg-card)" : "transparent",
-                  boxShadow: isActive
-                    ? "0 1px 2px rgba(15, 23, 42, 0.08), 0 1px 1px rgba(15, 23, 42, 0.04)"
-                    : "none",
-                  transition: "all 0.15s ease",
-                }}
               >
                 {t.label}
               </button>
@@ -1503,33 +1466,8 @@ export default function DashboardPage() {
                                         handleDownloadSingleTranscript(session.id);
                                       }}
                                       title="Download conversation transcript as text file"
-                                      style={{
-                                        display: "inline-flex",
-                                        alignItems: "center",
-                                        gap: "0.3rem",
-                                        padding: "0.3rem 0.7rem",
-                                        fontSize: "0.74rem",
-                                        fontWeight: 600,
-                                        fontFamily: "inherit",
-                                        background: "var(--bg-card)",
-                                        border: "1px solid var(--border)",
-                                        borderRadius: 8,
-                                        color: "var(--text-secondary)",
-                                        cursor: "pointer",
-                                        transition: "all 0.15s ease",
-                                      }}
-                                      onMouseEnter={(e) => {
-                                        e.currentTarget.style.color =
-                                          "var(--text-primary)";
-                                        e.currentTarget.style.borderColor =
-                                          "#cbd5e1";
-                                      }}
-                                      onMouseLeave={(e) => {
-                                        e.currentTarget.style.color =
-                                          "var(--text-secondary)";
-                                        e.currentTarget.style.borderColor =
-                                          "var(--border)";
-                                      }}
+                                      type="button"
+                                      className="ui-btn ui-btn--secondary ui-btn--xs"
                                     >
                                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
                                       <span>Download</span>

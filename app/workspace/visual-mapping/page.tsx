@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { api, ApiError } from "@/lib/api";
+import { PageHeader } from "../_components/ui";
 import { ConfirmDialog } from "../_components/ConfirmDialog";
 import { SkeletonBlock } from "../_components/Loader";
 
@@ -196,8 +197,6 @@ export default function VisualMappingPage() {
       <style>{`
         .vm-empty { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.04); }
         .vm-empty-preview { display: flex; align-items: center; justify-content: center; padding: 2.25rem; background: var(--bg-surface); border-left: 1px solid var(--border); }
-        .vm-btn-dark { display: inline-flex; align-items: center; gap: .5rem; padding: .65rem 1.2rem; border-radius: 10px; background: var(--ink); color: #fff; font-size: .88rem; font-weight: 600; text-decoration: none; box-shadow: 0 4px 12px rgba(15,23,42,.18); transition: transform .15s, box-shadow .15s; }
-        .vm-btn-dark:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(15,23,42,.22); }
         @media (max-width: 900px) {
           .vm-empty { grid-template-columns: minmax(0, 1fr); }
           .vm-empty-preview { border-left: none; border-top: 1px solid var(--border); }
@@ -253,79 +252,19 @@ export default function VisualMappingPage() {
       `}</style>
 
       {/* Header */}
-      <header
-        style={{
-          marginBottom: "2.25rem",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: "1.25rem",
-        }}
-      >
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h1
-            style={{
-              margin: 0,
-              fontSize: "1.75rem",
-              fontWeight: 700,
-              color: "var(--text-primary)",
-              letterSpacing: "-0.02em",
-            }}
-          >
-            Pictures your assistant can show
-          </h1>
-          <p
-            style={{
-              margin: "0.45rem 0 0 0",
-              color: "var(--text-secondary)",
-              fontSize: "0.9rem",
-              lineHeight: 1.5,
-              maxWidth: 720,
-            }}
-          >
-            Taken from your presentations. Shown in the chat when a customer asks about the topic.
-          </p>
-        </div>
-
-        {/* Single Refresh button */}
-        <button
+      <div style={{ marginBottom: "2.25rem" }}>
+      <PageHeader
+        title="Pictures your assistant can show"
+        description="Taken from your presentations. Shown in the chat when a customer asks about the topic."
+        actions={
+        <button className="ui-btn ui-btn--secondary vm-refresh-btn"
           type="button"
-          className="vm-refresh-btn"
           onClick={() => {
             setLoading(true);
             fetchMappings();
           }}
           disabled={loading}
           aria-label="Refresh"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 8,
-            padding: "0.55rem 1.1rem",
-            background: "var(--bg-card)",
-            border: "1px solid var(--border)",
-            borderRadius: 10,
-            color: "var(--text-primary)",
-            fontSize: "0.85rem",
-            fontWeight: 500,
-            boxShadow: "0 1px 2px rgba(15,23,42,.05)",
-            cursor: loading ? "not-allowed" : "pointer",
-            opacity: loading ? 0.6 : 1,
-            transition: "border-color 0.15s, background-color 0.15s",
-            flexShrink: 0,
-          }}
-          onMouseEnter={(e) => {
-            if (!loading) {
-              e.currentTarget.style.borderColor = "#cbd5e1";
-              e.currentTarget.style.backgroundColor = "var(--bg-hover)";
-            }
-          }}
-          onMouseLeave={(e) => {
-            if (!loading) {
-              e.currentTarget.style.borderColor = "var(--border)";
-              e.currentTarget.style.backgroundColor = "var(--bg-card)";
-            }
-          }}
         >
           <svg
             style={{
@@ -349,7 +288,9 @@ export default function VisualMappingPage() {
             {loading ? "Refreshing..." : "Refresh"}
           </span>
         </button>
-      </header>
+        }
+      />
+      </div>
 
       {/* Content */}
       {loading ? (
@@ -428,7 +369,7 @@ export default function VisualMappingPage() {
             </ol>
 
             <div>
-              <Link href="/workspace/knowledge" className="vm-btn-dark">
+              <Link href="/workspace/knowledge" className="ui-btn ui-btn--primary">
                 Upload a presentation
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d="M5 12h14M13 6l6 6-6 6" />
@@ -640,7 +581,7 @@ export default function VisualMappingPage() {
                                 >
                                   Topic
                                 </label>
-                                <input
+                                <input className="ui-input" style={editError ? { borderColor: "var(--error)" } : undefined}
                                   id={`topic-${keyword}`}
                                   type="text"
                                   autoFocus
@@ -657,19 +598,6 @@ export default function VisualMappingPage() {
                                       e.preventDefault();
                                       cancelEdit();
                                     }
-                                  }}
-                                  style={{
-                                    width: "100%",
-                                    padding: "0.45rem 0.65rem",
-                                    borderRadius: 6,
-                                    border: editError
-                                      ? "1px solid var(--error)"
-                                      : "1px solid var(--text-primary)",
-                                    background: "var(--bg-surface)",
-                                    color: "var(--text-primary)",
-                                    fontSize: "0.88rem",
-                                    outline: "none",
-                                    boxSizing: "border-box",
                                   }}
                                 />
                                 {editError && (
@@ -690,37 +618,15 @@ export default function VisualMappingPage() {
                                     marginTop: "0.6rem",
                                   }}
                                 >
-                                  <button
+                                  <button className="ui-btn ui-btn--primary ui-btn--sm"
                                     type="button"
                                     onClick={() => void finishEdit(keyword)}
-                                    style={{
-                                      padding: "0.4rem 0.85rem",
-                                      borderRadius: 6,
-                                      border: "none",
-                                      background: "var(--ink)",
-                                      color: "#ffffff",
-                                      fontSize: "0.8rem",
-                                      fontWeight: 600,
-                                      cursor: "pointer",
-                                      minHeight: "32px",
-                                    }}
                                   >
                                     Save
                                   </button>
-                                  <button
+                                  <button className="ui-btn ui-btn--secondary ui-btn--sm"
                                     type="button"
                                     onClick={cancelEdit}
-                                    style={{
-                                      padding: "0.4rem 0.85rem",
-                                      borderRadius: 6,
-                                      border: "1px solid var(--border)",
-                                      background: "transparent",
-                                      color: "var(--text-secondary)",
-                                      fontSize: "0.8rem",
-                                      fontWeight: 500,
-                                      cursor: "pointer",
-                                      minHeight: "32px",
-                                    }}
                                   >
                                     Cancel
                                   </button>
@@ -746,37 +652,9 @@ export default function VisualMappingPage() {
                                 >
                                   {formatTopicLabel(keyword)}
                                 </span>
-                                <button
+                                <button className="ui-btn ui-btn--secondary ui-btn--sm"
                                   type="button"
                                   onClick={() => startEdit(keyword)}
-                                  style={{
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    gap: 5,
-                                    padding: "0.35rem 0.75rem",
-                                    borderRadius: 6,
-                                    border: "1px solid var(--border)",
-                                    background: "var(--bg-surface)",
-                                    color: "var(--text-secondary)",
-                                    fontSize: "0.8rem",
-                                    fontWeight: 600,
-                                    cursor: "pointer",
-                                    flexShrink: 0,
-                                    minHeight: "32px",
-                                    transition: "all 0.15s ease",
-                                  }}
-                                  onMouseEnter={(e) => {
-                                    e.currentTarget.style.borderColor =
-                                      "#cbd5e1";
-                                    e.currentTarget.style.color =
-                                      "var(--text-primary)";
-                                  }}
-                                  onMouseLeave={(e) => {
-                                    e.currentTarget.style.borderColor =
-                                      "var(--border)";
-                                    e.currentTarget.style.color =
-                                      "var(--text-secondary)";
-                                  }}
                                 >
                                   <svg
                                     width="12"
@@ -821,40 +699,10 @@ export default function VisualMappingPage() {
                               paddingTop: 0,
                             }}
                           >
-                            <button
+                            <button className="ui-icon-btn ui-icon-btn--danger-hover ui-icon-btn--text"
                               type="button"
                               onClick={() => handleDelete(keyword)}
                               disabled={isEditing}
-                              style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 5,
-                                background: "transparent",
-                                border: "none",
-                                color: "var(--text-muted)",
-                                fontSize: "0.82rem",
-                                fontWeight: 500,
-                                cursor: isEditing ? "not-allowed" : "pointer",
-                                opacity: isEditing ? 0.35 : 1,
-                                padding: "0.45rem 0.65rem",
-                                borderRadius: 6,
-                                minHeight: "34px",
-                                transition: "all 0.15s ease",
-                              }}
-                              onMouseEnter={(e) => {
-                                if (!isEditing) {
-                                  e.currentTarget.style.color = "var(--error)";
-                                  e.currentTarget.style.backgroundColor =
-                                    "rgba(239, 68, 68, 0.08)";
-                                }
-                              }}
-                              onMouseLeave={(e) => {
-                                if (!isEditing) {
-                                  e.currentTarget.style.color = "var(--text-muted)";
-                                  e.currentTarget.style.backgroundColor =
-                                    "transparent";
-                                }
-                              }}
                             >
                               <svg
                                 width="13"

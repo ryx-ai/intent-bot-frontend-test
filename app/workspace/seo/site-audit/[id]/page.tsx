@@ -569,17 +569,7 @@ export default function AuditDetailPage() {
               Audit #{audit.id}
             </span>
           </div>
-          <h1
-            style={{
-              margin: "0 0 0.3rem 0",
-              fontSize: "1.75rem",
-              fontWeight: 800,
-              color: "var(--text-primary)",
-              letterSpacing: "-0.02em",
-            }}
-          >
-            Audit Report #{audit.id}
-          </h1>
+          <h1 className="ui-title" style={{ marginBottom: "0.3rem" }}>Audit Report #{audit.id}</h1>
           <div style={{ display: "flex", alignItems: "center", gap: 12, color: "var(--text-muted)", fontSize: "0.85rem" }}>
             <span>Completed {formatDate(audit.completed_at)}</span>
             <span>·</span>
@@ -594,41 +584,15 @@ export default function AuditDetailPage() {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <button
+          <button className="ui-btn ui-btn--secondary ui-btn--sm"
             onClick={exportActionableChecklistCSV}
             title="Download complete actionable fix checklist with exact evidence and fix recommendations"
-            style={{
-              padding: "0.55rem 1rem",
-              borderRadius: 8,
-              border: "1px solid color-mix(in srgb, var(--text-primary) 35%, transparent)",
-              background: "color-mix(in srgb, var(--text-primary) 8%, transparent)",
-              color: "var(--text-primary)",
-              fontSize: "0.85rem",
-              fontWeight: 700,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-            }}
           >
             📥 Export Fix Checklist (CSV)
           </button>
-          <button
+          <button className="ui-btn ui-btn--secondary ui-btn--sm"
             onClick={exportSummaryCSV}
             title="Download page-by-page score matrix"
-            style={{
-              padding: "0.55rem 1rem",
-              borderRadius: 8,
-              border: "1px solid var(--border)",
-              background: "var(--bg-card)",
-              color: "var(--text-primary)",
-              fontSize: "0.85rem",
-              fontWeight: 600,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-            }}
           >
             📊 Page Scores (CSV)
           </button>
@@ -649,22 +613,9 @@ export default function AuditDetailPage() {
           >
             🔬 Run New Audit
           </Link>
-          <button
+          <button className="ui-btn ui-btn--danger-outline ui-btn--sm"
             onClick={handleDelete}
             disabled={deleting}
-            style={{
-              padding: "0.55rem 0.9rem",
-              borderRadius: 8,
-              border: "1px solid rgba(239,68,68,0.3)",
-              background: "rgba(239,68,68,0.08)",
-              color: "#EF4444",
-              fontSize: "0.85rem",
-              fontWeight: 600,
-              cursor: deleting ? "not-allowed" : "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-            }}
           >
             🗑️ Delete
           </button>
@@ -843,22 +794,9 @@ export default function AuditDetailPage() {
               </div>
               <div style={{ display: "flex", gap: 6 }}>
                 {(["all", "error", "warning", "passed"] as const).map((f) => (
-                  <button
+                  <button className={`ui-chip-btn ui-chip-btn--sm${pageFilter === f ? " is-active" : ""}`}
                     key={f}
                     onClick={() => setPageFilter(f)}
-                    style={{
-                      padding: "4px 12px",
-                      borderRadius: 20,
-                      border: "1px solid",
-                      borderColor: pageFilter === f ? "var(--ink)" : "var(--border)",
-                      background: pageFilter === f ? "color-mix(in srgb, var(--text-primary) 8%, transparent)" : "transparent",
-                      color: pageFilter === f ? "var(--text-primary)" : "var(--text-muted)",
-                      fontSize: "0.75rem",
-                      fontWeight: 600,
-                      cursor: "pointer",
-                      textTransform: "capitalize",
-                      transition: "all 0.15s",
-                    }}
                   >
                     {f}
                   </button>
@@ -1033,18 +971,8 @@ export default function AuditDetailPage() {
                     {selectedPage.url}
                   </div>
                 </div>
-                <button
+                <button className="ui-close"
                   onClick={() => setSelectedPage(null)}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: "var(--text-muted)",
-                    cursor: "pointer",
-                    fontSize: "1.2rem",
-                    lineHeight: 1,
-                    padding: 0,
-                    flexShrink: 0,
-                  }}
                 >
                   ×
                 </button>
@@ -1211,22 +1139,9 @@ export default function AuditDetailPage() {
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
               <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>Severity:</span>
               {(["all", "error", "warning"] as const).map((f) => (
-                <button
+                <button className={`ui-chip-btn ui-chip-btn--sm${issueFilter === f ? " is-active" : ""}`}
                   key={f}
                   onClick={() => setIssueFilter(f)}
-                  style={{
-                    padding: "4px 12px",
-                    borderRadius: 20,
-                    border: "1px solid",
-                    borderColor: issueFilter === f ? "var(--ink)" : "var(--border)",
-                    background: issueFilter === f ? "color-mix(in srgb, var(--text-primary) 8%, transparent)" : "transparent",
-                    color: issueFilter === f ? "var(--text-primary)" : "var(--text-muted)",
-                    fontSize: "0.75rem",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    textTransform: "capitalize",
-                    transition: "all 0.15s",
-                  }}
                 >
                   {f === "all" ? "All" : f === "error" ? "❌ Errors" : "⚠️ Warnings"}
                 </button>
@@ -1250,24 +1165,10 @@ export default function AuditDetailPage() {
               const isActive = layerFilter === layer.key;
               const count = layerCounts[layer.key];
               return (
-                <button
+                <button className={`ui-chip-btn ui-chip-btn--square${isActive ? " is-active" : ""}`}
                   key={layer.key}
                   onClick={() => setLayerFilter(layer.key)}
                   title={layer.description}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    padding: "0.4rem 0.85rem",
-                    borderRadius: 8,
-                    border: isActive ? "1px solid color-mix(in srgb, var(--text-primary) 35%, transparent)" : "1px solid var(--border)",
-                    background: isActive ? "color-mix(in srgb, var(--text-primary) 8%, transparent)" : "var(--bg-secondary)",
-                    color: isActive ? "var(--text-primary)" : "var(--text-muted)",
-                    fontSize: "0.8rem",
-                    fontWeight: isActive ? 700 : 500,
-                    cursor: "pointer",
-                    transition: "all 0.15s ease",
-                  }}
                 >
                   <span>{layer.icon}</span>
                   <span>{layer.label}</span>

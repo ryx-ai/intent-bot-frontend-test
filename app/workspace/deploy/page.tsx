@@ -274,43 +274,18 @@ export default function DeployPage() {
       <WebsiteConfirmBanner />
 
       {isSubActive === false && (
-        <div
-          style={{
-            background: "rgba(239, 68, 68, 0.06)",
-            border: "1px solid rgba(239, 68, 68, 0.25)",
-            borderRadius: 14,
-            padding: "0.9rem 1.1rem",
-            marginBottom: "1.25rem",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-            flexWrap: "wrap",
-            fontSize: "0.88rem",
-            color: "var(--text-primary)",
-          }}
-        >
+        <div className="ui-notice ui-notice--error ui-notice--plain ui-notice--row ui-mb">
           <span>
             <strong>The chat is paused.</strong> Your trial has ended, so the chat won&apos;t answer on your website until you choose a plan.
           </span>
-          <a href="/workspace/billing" style={{ background: "var(--ink)", color: "#fff", padding: "0.5rem 1rem", borderRadius: 10, fontWeight: 600, fontSize: "0.84rem", textDecoration: "none", whiteSpace: "nowrap" }}>
+          <a href="/workspace/billing" className="ui-btn ui-btn--primary ui-btn--sm">
             Choose a plan
           </a>
         </div>
       )}
 
       {isLocalhost && (
-        <div
-          style={{
-            background: "rgba(245, 158, 11, 0.07)",
-            border: "1px solid rgba(245, 158, 11, 0.28)",
-            borderRadius: 12,
-            padding: "0.65rem 0.95rem",
-            marginBottom: "1.25rem",
-            fontSize: "0.82rem",
-            color: "var(--text-secondary)",
-          }}
-        >
+        <div className="ui-notice ui-notice--warning ui-mb" style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}>
           <strong style={{ color: "#b45309" }}>Test mode:</strong> this code points to your computer, so it only works while it&apos;s running. Set{" "}
           <code style={{ background: "var(--bg-surface)", padding: "1px 6px", borderRadius: 4 }}>NEXT_PUBLIC_API_URL</code> on the live site.
         </div>
@@ -319,32 +294,15 @@ export default function DeployPage() {
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem", flexWrap: "wrap", marginBottom: "1.1rem" }}>
         <div>
-          <h1 style={{ margin: "0 0 0.35rem", fontSize: "1.75rem", fontWeight: 700, letterSpacing: "-0.02em", color: "var(--text-primary)" }}>
-            Add the chat to your website
-          </h1>
-          <p style={{ margin: 0, fontSize: "0.95rem", color: "var(--text-secondary)" }}>
+          <h1 className="ui-title">Add the chat to your website</h1>
+          <p className="ui-subtitle">
             Copy one line of code and paste it into your website. It takes about a minute.
           </p>
           <div style={{ marginTop: "0.75rem" }}>
             <LiveSiteStatus hideLink />
           </div>
         </div>
-        <span
-          title={`${health === "down" ? "Cannot reach" : "Active at"} ${backendOrigin}`}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 8,
-            padding: "0.45rem 0.9rem",
-            borderRadius: 999,
-            border: "1px solid var(--border)",
-            background: "var(--bg-card)",
-            fontSize: "0.82rem",
-            fontWeight: 600,
-            color: "var(--text-primary)",
-            boxShadow: "0 1px 2px rgba(15,23,42,.05)",
-          }}
-        >
+        <span className="ui-pill ui-pill--lg" title={`${health === "down" ? "Cannot reach" : "Active at"} ${backendOrigin}`}>
           <span style={{ width: 8, height: 8, borderRadius: "50%", background: statusColor, boxShadow: `0 0 0 3px ${statusColor}26` }} />
           {statusText}
         </span>

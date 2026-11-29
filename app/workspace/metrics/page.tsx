@@ -421,28 +421,10 @@ export default function MetricsPage() {
               {metric.display_on_dashboard ? "Shown" : "Hidden"}
             </span>
 
-            <button
+            <button className="ui-btn ui-btn--secondary ui-btn--sm"
               type="button"
               onClick={() =>
                 setExpandedUid(isExpanded ? null : metric._uid)
-              }
-              style={{
-                background: "var(--bg-surface)",
-                color: "var(--text-primary)",
-                border: "1px solid var(--border)",
-                borderRadius: 9,
-                padding: "0.4rem 0.85rem",
-                fontSize: "0.82rem",
-                fontWeight: 500,
-                cursor: "pointer",
-                fontFamily: "inherit",
-                transition: "background 0.15s ease",
-              }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.background = "var(--bg-hover)")
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.background = "var(--bg-surface)")
               }
             >
               {isExpanded ? "Close" : "Edit"}
@@ -526,25 +508,10 @@ export default function MetricsPage() {
                 >
                   What should the assistant look for?
                 </label>
-                <button
+                <button className="ui-btn ui-btn--secondary ui-btn--xs ui-btn--round"
                   type="button"
                   onClick={() => void improveWording(metric)}
                   disabled={improvingUid === metric._uid || (metric.name.trim() + metric.description.trim()).length < 3}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    padding: "0.32rem 0.7rem",
-                    borderRadius: 999,
-                    border: "1px solid var(--border)",
-                    background: "var(--bg-card)",
-                    color: "var(--text-primary)",
-                    fontSize: "0.76rem",
-                    fontWeight: 600,
-                    fontFamily: "inherit",
-                    cursor: improvingUid === metric._uid ? "default" : "pointer",
-                    opacity: (metric.name.trim() + metric.description.trim()).length < 3 ? 0.5 : 1,
-                  }}
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" />
@@ -605,17 +572,15 @@ export default function MetricsPage() {
                   <div style={{ marginTop: 6, fontSize: "0.92rem", fontWeight: 650, color: "var(--text-primary)" }}>{suggestions[metric._uid].name}</div>
                   <div style={{ marginTop: 2, fontSize: "0.85rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>{suggestions[metric._uid].description}</div>
                   <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                    <button
+                    <button className="ui-btn ui-btn--primary ui-btn--sm"
                       type="button"
                       onClick={() => applySuggestion(metric._uid)}
-                      style={{ padding: "0.45rem 0.9rem", borderRadius: 9, border: "none", background: "var(--ink)", color: "#fff", fontSize: "0.8rem", fontWeight: 600, fontFamily: "inherit", cursor: "pointer" }}
                     >
                       Use this
                     </button>
-                    <button
+                    <button className="ui-btn ui-btn--secondary ui-btn--sm"
                       type="button"
                       onClick={() => keepMine(metric._uid)}
-                      style={{ padding: "0.45rem 0.9rem", borderRadius: 9, border: "1px solid var(--border)", background: "var(--bg-card)", color: "var(--text-secondary)", fontSize: "0.8rem", fontWeight: 600, fontFamily: "inherit", cursor: "pointer" }}
                     >
                       Keep mine
                     </button>
@@ -687,29 +652,9 @@ export default function MetricsPage() {
               <div style={{ flex: 1 }} />
 
               {!isBuiltIn && (
-                <button
+                <button className="ui-btn ui-btn--danger-outline ui-btn--sm metrics-remove-btn"
                   type="button"
                   onClick={() => removeMetric(metric._uid)}
-                  className="metrics-remove-btn"
-                  style={{
-                    padding: "0.55rem 1.1rem",
-                    borderRadius: 6,
-                    border: "1px solid rgba(239, 68, 68, 0.4)",
-                    background: "transparent",
-                    color: "var(--error)",
-                    fontSize: "0.85rem",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    transition: "all 0.15s ease",
-                    fontFamily: "inherit",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background =
-                      "rgba(239, 68, 68, 0.08)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = "transparent";
-                  }}
                 >
                   Remove
                 </button>
@@ -795,54 +740,15 @@ export default function MetricsPage() {
         }}
       >
         <div>
-          <h1
-            style={{
-              margin: "0 0 0.35rem 0",
-              fontSize: "1.75rem",
-              fontWeight: 700,
-              letterSpacing: "-0.02em",
-              color: "var(--text-primary)",
-            }}
-          >
-            What your assistant tracks
-          </h1>
-          <p
-            style={{
-              margin: 0,
-              color: "var(--text-secondary)",
-              fontSize: "0.95rem",
-              lineHeight: 1.5,
-            }}
-          >
+          <h1 className="ui-title">What your assistant tracks</h1>
+          <p className="ui-subtitle">
             After each chat, your assistant fills in these details. You see them
             in Chatbot Analytics.
           </p>
         </div>
-        <button
+        <button className="ui-btn ui-btn--primary metrics-header-btn"
           type="button"
           onClick={addMetric}
-          className="metrics-header-btn"
-          style={{
-            background: "var(--ink)",
-            color: "#fff",
-            border: "1px solid var(--ink)",
-            borderRadius: 10,
-            padding: "0.65rem 1.15rem",
-            boxShadow: "0 4px 12px rgba(15,23,42,.18)",
-            fontSize: "0.88rem",
-            fontWeight: 600,
-            cursor: "pointer",
-            transition: "all 0.15s ease",
-            fontFamily: "inherit",
-            whiteSpace: "nowrap",
-            flexShrink: 0,
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = "translateY(-1px)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = "none";
-          }}
         >
           + Add something to track
         </button>
@@ -1006,30 +912,10 @@ export default function MetricsPage() {
           )}
         </div>
 
-        <button
+        <button className={`ui-btn ${saving || !dirty ? "ui-btn--muted" : "ui-btn--primary"} metrics-save-btn`}
           type="button"
           onClick={() => saveConfiguration()}
           disabled={saving || !dirty}
-          className="metrics-save-btn"
-          style={{
-            background: saving || !dirty ? "var(--bg-hover)" : "var(--ink)",
-            color: saving || !dirty ? "var(--text-muted)" : "#ffffff",
-            border: "none",
-            borderRadius: 10,
-            padding: "0.7rem 1.5rem",
-            fontSize: "0.88rem",
-            fontWeight: 600,
-            cursor: saving || !dirty ? "not-allowed" : "pointer",
-            boxShadow: saving || !dirty ? "none" : "0 4px 12px rgba(15,23,42,.18)",
-            transition: "opacity 0.2s ease, transform 0.1s ease",
-            fontFamily: "inherit",
-          }}
-          onMouseEnter={(e) => {
-            if (!saving && dirty) e.currentTarget.style.opacity = "0.9";
-          }}
-          onMouseLeave={(e) => {
-            if (!saving && dirty) e.currentTarget.style.opacity = "1";
-          }}
         >
           {saving ? "Saving..." : "Save changes"}
         </button>

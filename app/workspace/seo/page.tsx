@@ -134,17 +134,7 @@ function SeoHub() {
           gap: "1rem",
         }}
       >
-        <h1
-          style={{
-            margin: 0,
-            fontSize: "1.75rem",
-            fontWeight: 700,
-            color: "var(--text-primary)",
-            letterSpacing: "-0.02em",
-          }}
-        >
-          Website health
-        </h1>
+        <h1 className="ui-title">Website health</h1>
 
         {/* Site link on the right */}
         {primaryWebsite?.root_url && (

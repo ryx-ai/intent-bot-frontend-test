@@ -165,18 +165,9 @@ export default function ShopifyGuide({ copied, onCopy, onClose }: Props) {
             About 2 minutes. No coding, and you can undo it any time.
           </div>
         </div>
-        <button
+        <button className="ui-btn ui-btn--secondary ui-btn--xs"
           onClick={onClose}
           aria-label="Close Shopify guide"
-          style={{
-            background: "transparent",
-            border: "1px solid var(--border)",
-            color: "var(--text-muted)",
-            borderRadius: 8,
-            padding: "4px 10px",
-            cursor: "pointer",
-            fontSize: "0.8rem",
-          }}
         >
           Close
         </button>
@@ -186,18 +177,8 @@ export default function ShopifyGuide({ copied, onCopy, onClose }: Props) {
       <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: compact ? "0.85rem" : "1.1rem" }}>
         {!compact && (
         <Step n={1} title="Copy your code">
-          <button
+          <button className={`ui-btn ui-btn--sm ${copied ? "ui-btn--done-soft" : "ui-btn--primary"}`}
             onClick={onCopy}
-            style={{
-              background: copied ? "rgba(16, 185, 129, 0.1)" : "var(--ink)",
-              border: copied ? "1px solid rgba(16, 185, 129, 0.4)" : "1px solid var(--ink)",
-              color: copied ? "#059669" : "white",
-              borderRadius: 10,
-              padding: "7px 16px",
-              fontSize: "0.82rem",
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
           >
             {copied ? "✓ Copied" : "Copy my code"}
           </button>
@@ -215,10 +196,9 @@ export default function ShopifyGuide({ copied, onCopy, onClose }: Props) {
             <Path items={["Add section", "Custom Liquid"]} />
           </div>
           {compact && !showSketch ? (
-            <button
+            <button className="ui-link"
               type="button"
               onClick={() => setShowSketch(true)}
-              style={{ background: "none", border: "none", padding: 0, color: "var(--text-secondary)", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}
             >
               See where to click
             </button>
@@ -246,17 +226,8 @@ export default function ShopifyGuide({ copied, onCopy, onClose }: Props) {
       </ol>
 
       <div style={{ marginTop: compact ? "0.9rem" : "1.25rem", borderTop: "1px solid var(--border)", paddingTop: compact ? "0.7rem" : "0.9rem" }}>
-        <button
+        <button className="ui-link ui-link--plain"
           onClick={() => setShowFallback((v) => !v)}
-          style={{
-            background: "transparent",
-            border: "none",
-            padding: 0,
-            color: "var(--text-secondary)",
-            fontSize: "0.82rem",
-            fontWeight: 600,
-            cursor: "pointer",
-          }}
         >
           {showFallback ? "▾" : "▸"} Can&apos;t find &quot;Custom Liquid&quot;? (older themes)
         </button>

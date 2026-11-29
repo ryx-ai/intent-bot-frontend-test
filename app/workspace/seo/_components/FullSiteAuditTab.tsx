@@ -752,22 +752,8 @@ export function FullSiteAuditTab({ onWebsiteLoaded }: FullSiteAuditTabProps = {}
             ))}
           </ol>
 
-          <Link
+          <Link className="ui-btn ui-btn--primary ui-btn--lg audit-start-btn"
             href="/workspace/knowledge"
-            className="audit-start-btn"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "0.75rem 1.35rem",
-              borderRadius: 10,
-              backgroundColor: "var(--text-primary)",
-              color: "var(--bg-card)",
-              fontWeight: 600,
-              fontSize: "0.9rem",
-              textDecoration: "none",
-              boxShadow: "0 1px 2px rgba(15, 23, 42, 0.12)",
-            }}
           >
             Add my website
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -963,27 +949,9 @@ export function FullSiteAuditTab({ onWebsiteLoaded }: FullSiteAuditTabProps = {}
             </ul>
 
             <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
-              <button
+              <button className="ui-btn ui-btn--primary ui-btn--sm ui-btn ui-btn--primary ui-btn ui-btn--primary ui-btn--lg audit-start-btn"
                 onClick={handleStartAudit}
                 disabled={launching}
-                className="audit-start-btn"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: "0.75rem 1.35rem",
-                  borderRadius: 10,
-                  border: "none",
-                  backgroundColor: "var(--text-primary)",
-                  color: "var(--bg-card)",
-                  fontWeight: 600,
-                  fontSize: "0.9rem",
-                  fontFamily: "inherit",
-                  cursor: launching ? "not-allowed" : "pointer",
-                  opacity: launching ? 0.75 : 1,
-                  boxShadow: "0 1px 2px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18)",
-                  transition: "transform 0.15s ease, box-shadow 0.15s ease",
-                }}
               >
                 {launching ? "Starting check…" : "Check my website"}
                 {!launching && (
@@ -1248,18 +1216,8 @@ export function FullSiteAuditTab({ onWebsiteLoaded }: FullSiteAuditTabProps = {}
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 8, position: "relative" }}>
-          <button
+          <button className="ui-btn ui-btn--secondary ui-btn--sm"
             onClick={() => setShowOptionsModal(true)}
-            style={{
-              padding: "0.5rem 0.95rem",
-              borderRadius: 8,
-              border: "1px solid var(--border)",
-              backgroundColor: "var(--bg-card)",
-              color: "var(--text-primary)",
-              fontSize: "0.85rem",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
           >
             Options
           </button>
@@ -1319,21 +1277,8 @@ export function FullSiteAuditTab({ onWebsiteLoaded }: FullSiteAuditTabProps = {}
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             {/* Download Dropdown */}
             <div style={{ position: "relative" }} ref={downloadMenuRef}>
-              <button
+              <button className={`ui-btn ui-btn--secondary ui-btn--sm${showDownloadMenu ? " is-open" : ""}`}
                 onClick={() => setShowDownloadMenu(!showDownloadMenu)}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 4,
-                  padding: "0.4rem 0.8rem",
-                  borderRadius: 6,
-                  border: "1px solid var(--border)",
-                  backgroundColor: "var(--bg-surface)",
-                  color: "var(--text-primary)",
-                  fontSize: "0.82rem",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
               >
                 <span>↓</span> Download
               </button>
@@ -1353,42 +1298,13 @@ export function FullSiteAuditTab({ onWebsiteLoaded }: FullSiteAuditTabProps = {}
                     overflow: "hidden",
                   }}
                 >
-                  <button
+                  <button className="ui-menu__item ui-menu__item--roomy"
                     onClick={exportActionableChecklistCSV}
-                    style={{
-                      width: "100%",
-                      padding: "0.65rem 1rem",
-                      textAlign: "left",
-                      border: "none",
-                      backgroundColor: "transparent",
-                      color: "var(--text-primary)",
-                      fontSize: "0.82rem",
-                      fontWeight: 600,
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                    }}
                   >
                     <span>📋</span> Actionable Fix Checklist (CSV)
                   </button>
-                  <button
+                  <button className="ui-menu__item ui-menu__item--roomy"
                     onClick={exportSummaryCSV}
-                    style={{
-                      width: "100%",
-                      padding: "0.65rem 1rem",
-                      textAlign: "left",
-                      border: "none",
-                      backgroundColor: "transparent",
-                      color: "var(--text-primary)",
-                      fontSize: "0.82rem",
-                      fontWeight: 600,
-                      cursor: "pointer",
-                      borderTop: "1px solid var(--border)",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                    }}
                   >
                     <span>📊</span> Page Scores Summary (CSV)
                   </button>
@@ -1593,19 +1509,9 @@ export function FullSiteAuditTab({ onWebsiteLoaded }: FullSiteAuditTabProps = {}
               ].map(({ key, label }) => {
                 const isActive = severityFilter === key;
                 return (
-                  <button
+                  <button className={`ui-chip-btn${isActive ? " is-active" : ""}`}
                     key={key}
                     onClick={() => setSeverityFilter(key)}
-                    style={{
-                      padding: "0.35rem 0.85rem",
-                      borderRadius: 9999,
-                      border: isActive ? "1px solid color-mix(in srgb, var(--text-primary) 18%, transparent)" : "1px solid var(--border)",
-                      backgroundColor: isActive ? "color-mix(in srgb, var(--text-primary) 8%, transparent)" : "var(--bg-card)",
-                      color: isActive ? "var(--text-primary)" : "var(--text-muted)",
-                      fontSize: "0.8rem",
-                      fontWeight: isActive ? 700 : 500,
-                      cursor: "pointer",
-                    }}
                   >
                     {label}
                   </button>
@@ -1616,19 +1522,9 @@ export function FullSiteAuditTab({ onWebsiteLoaded }: FullSiteAuditTabProps = {}
             {/* Type dropdown */}
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontWeight: 600 }}>Type</span>
-              <select
+              <select className="ui-input ui-input--sm" style={{ width: "auto", fontWeight: 600 }}
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value as DiscoverabilityLayer)}
-                style={{
-                  padding: "0.35rem 0.75rem",
-                  borderRadius: 8,
-                  border: "1px solid var(--border)",
-                  backgroundColor: "var(--bg-card)",
-                  color: "var(--text-primary)",
-                  fontSize: "0.8rem",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
               >
                 <option value="all">All types ({typeCounts.all})</option>
                 <option value="technical">Search basics ({typeCounts.technical})</option>
@@ -1705,19 +1601,8 @@ export function FullSiteAuditTab({ onWebsiteLoaded }: FullSiteAuditTabProps = {}
                       </div>
 
                       {/* Show/Hide Pages Button */}
-                      <button
+                      <button className="ui-btn ui-btn--secondary ui-btn--xs"
                         onClick={() => toggleIssueExpanded(issue.id)}
-                        style={{
-                          padding: "0.35rem 0.75rem",
-                          borderRadius: 6,
-                          border: "1px solid var(--border)",
-                          backgroundColor: "var(--bg-surface)",
-                          color: "var(--text-secondary)",
-                          fontSize: "0.78rem",
-                          fontWeight: 600,
-                          cursor: "pointer",
-                          whiteSpace: "nowrap",
-                        }}
                       >
                         {isExpanded ? "Hide pages ▲" : "Show pages ▼"}
                       </button>
@@ -1798,19 +1683,9 @@ export function FullSiteAuditTab({ onWebsiteLoaded }: FullSiteAuditTabProps = {}
             ].map(({ key, label }) => {
               const isActive = pageFilter === key;
               return (
-                <button
+                <button className={`ui-chip-btn${isActive ? " is-active" : ""}`}
                   key={key}
                   onClick={() => setPageFilter(key)}
-                  style={{
-                    padding: "0.35rem 0.85rem",
-                    borderRadius: 9999,
-                    border: isActive ? "1px solid color-mix(in srgb, var(--text-primary) 18%, transparent)" : "1px solid var(--border)",
-                    backgroundColor: isActive ? "color-mix(in srgb, var(--text-primary) 8%, transparent)" : "var(--bg-card)",
-                    color: isActive ? "var(--text-primary)" : "var(--text-muted)",
-                    fontSize: "0.8rem",
-                    fontWeight: isActive ? 700 : 500,
-                    cursor: "pointer",
-                  }}
                 >
                   {label}
                 </button>
@@ -2025,18 +1900,8 @@ export function FullSiteAuditTab({ onWebsiteLoaded }: FullSiteAuditTabProps = {}
                         {/* Hidden Passed Checks Drawer */}
                         {passedAudits.length > 0 && (
                           <div>
-                            <button
+                            <button className="ui-btn ui-btn--secondary ui-btn--xs"
                               onClick={() => togglePassedChecksExpanded(page.id)}
-                              style={{
-                                padding: "0.4rem 0.85rem",
-                                borderRadius: 6,
-                                border: "1px solid var(--border)",
-                                backgroundColor: "transparent",
-                                color: "var(--text-muted)",
-                                fontSize: "0.78rem",
-                                fontWeight: 600,
-                                cursor: "pointer",
-                              }}
                             >
                               {isPassedExpanded ? "Hide passed checks ▲" : `Show ${passedAudits.length} passed checks ▼`}
                             </button>
@@ -2200,18 +2065,8 @@ export function FullSiteAuditTab({ onWebsiteLoaded }: FullSiteAuditTabProps = {}
       {/* ═══════════════════════════════════════════════════════════════════════ */}
 
       {showOptionsModal && (
-        <div
+        <div className="ui-btn ui-btn--secondary"
           onClick={() => setShowOptionsModal(false)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            backgroundColor: "rgba(0, 0, 0, 0.45)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 100,
-            padding: "1rem",
-          }}
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -2235,18 +2090,9 @@ export function FullSiteAuditTab({ onWebsiteLoaded }: FullSiteAuditTabProps = {}
                 <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", marginBottom: 6 }}>
                   Website
                 </label>
-                <select
+                <select className="ui-input"
                   value={selectedWebsiteId ?? ""}
                   onChange={(e) => setSelectedWebsiteId(Number(e.target.value))}
-                  style={{
-                    width: "100%",
-                    padding: "0.6rem 0.85rem",
-                    borderRadius: 8,
-                    border: "1px solid var(--border)",
-                    backgroundColor: "var(--bg-surface)",
-                    color: "var(--text-primary)",
-                    fontSize: "0.88rem",
-                  }}
                 >
                   {websites.map((w) => (
                     <option key={w.id} value={w.id}>
@@ -2261,18 +2107,9 @@ export function FullSiteAuditTab({ onWebsiteLoaded }: FullSiteAuditTabProps = {}
                 <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", marginBottom: 6 }}>
                   Pages to check
                 </label>
-                <select
+                <select className="ui-input"
                   value={maxPages}
                   onChange={(e) => setMaxPages(Number(e.target.value))}
-                  style={{
-                    width: "100%",
-                    padding: "0.6rem 0.85rem",
-                    borderRadius: 8,
-                    border: "1px solid var(--border)",
-                    backgroundColor: "var(--bg-surface)",
-                    color: "var(--text-primary)",
-                    fontSize: "0.88rem",
-                  }}
                 >
                   <option value={10}>10 pages</option>
                   <option value={25}>25 pages (recommended)</option>
@@ -2282,18 +2119,8 @@ export function FullSiteAuditTab({ onWebsiteLoaded }: FullSiteAuditTabProps = {}
 
               {/* Action buttons */}
               <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: "0.5rem" }}>
-                <button
+                <button className="ui-btn ui-btn--primary"
                   onClick={() => setShowOptionsModal(false)}
-                  style={{
-                    padding: "0.55rem 1rem",
-                    borderRadius: 8,
-                    border: "1px solid var(--border)",
-                    backgroundColor: "transparent",
-                    color: "var(--text-secondary)",
-                    fontSize: "0.85rem",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                  }}
                 >
                   Cancel
                 </button>

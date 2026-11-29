@@ -157,12 +157,6 @@ const StepHead = ({ n, title, sub }: { n: number; title: string; sub: string }) 
   </div>
 );
 
-type SiteCodes = {
-  site: string | null;
-  codes?: { src: string; api: string; tenant: string; locked: boolean; html: string }[];
-  error?: string;
-};
-
 export default function DeployPage() {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
@@ -174,16 +168,11 @@ export default function DeployPage() {
   // Locked version: a fixed widget file with an integrity hash (for strict security reviews).
   const [locked, setLocked] = useState(false);
   const [release, setRelease] = useState<{ src: string; integrity: string } | null>(null);
-  // Ferry codes found on the owner's website (to spot an old or extra one).
-  const [siteCodes, setSiteCodes] = useState<SiteCodes | null>(null);
 
   useEffect(() => {
     api.get<{ release: { src: string; integrity: string } | null }>("/api/config/widget-release")
       .then((r) => setRelease(r.release))
       .catch(() => setRelease(null));
-    api.get<SiteCodes>("/api/config/widget-codes")
-      .then(setSiteCodes)
-      .catch(() => setSiteCodes(null));
   }, []);
 
   useEffect(() => {
@@ -224,17 +213,6 @@ export default function DeployPage() {
   ];
   const snippet = `<script ${snippetAttrs.map(([k, v]) => `${k}="${v}"`).join(" ")}><\/script>`;
 
-  // Codes on the owner's site that aren't this workspace's current code (old address, other workspace).
-  const sameOrigin = (u: string) => {
-    try {
-      return new URL(u).origin === new URL(backendOrigin).origin;
-    } catch {
-      return false;
-    }
-  };
-  const foundCodes = siteCodes?.codes ?? [];
-  const staleCodes = foundCodes.filter((c) => !sameOrigin(c.api || c.src) || (!!tenantSlug && c.tenant !== tenantSlug));
-  const currentCount = foundCodes.length - staleCodes.length;
 
   // Real health check — confirms the backend the snippet points at is
   // actually reachable. Otherwise the green "Live & Running" pill would
@@ -347,22 +325,6 @@ export default function DeployPage() {
           {statusText}
         </span>
       </div>
-
-      {siteCodes?.site && (staleCodes.length > 0 || currentCount > 1) && (
-        <div className="ui-notice ui-notice--warning" style={{ marginBottom: "1rem" }} role="status">
-          <strong>
-            {staleCodes.length > 0
-              ? `We found ${staleCodes.length === 1 ? "an old Ferry code" : `${staleCodes.length} old Ferry codes`} on ${siteCodes.site.replace(/^https?:\/\//, "")}.`
-              : `Your Ferry code is on ${siteCodes.site.replace(/^https?:\/\//, "")} ${currentCount} times.`}
-          </strong>{" "}
-          {staleCodes.length > 0
-            ? `${staleCodes.length === 1 ? "It points" : "They point"} to an address or workspace that isn't yours any more, which slows the page down. Remove ${staleCodes.length === 1 ? "it" : "them"} from your website and keep only the code below:`
-            : "Keep just one copy of it."}
-          {staleCodes.map((c, i) => (
-            <pre key={i} className="ui-mono-box" style={{ marginTop: 8, whiteSpace: "pre-wrap", wordBreak: "break-all" }}>{c.html}</pre>
-          ))}
-        </div>
-      )}
 
       <div className="dp-grid">
         <div style={{ display: "flex", flexDirection: "column", gap: "1rem", minWidth: 0 }}>

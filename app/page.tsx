@@ -241,9 +241,21 @@ function AuthPageInner() {
            selling points (sized from the stage's height with container units), so they grow on tall screens. */
         .lg-mid { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 40px 0 24px; }
         .lg-stage { position: relative; flex: 1; min-height: 280px; max-height: 760px; margin-top: 30px; container-type: size; }
+        /* A soft light behind the devices and a floor shadow under them. */
+        .lg-stage::before { content: ""; position: absolute; left: 50%; top: 45%; width: 110cqh; height: 80cqh; transform: translate(-50%, -50%);
+          background: radial-gradient(closest-side, rgba(124,140,255,.30), rgba(57,208,180,.10) 55%, transparent); filter: blur(24px); pointer-events: none; }
+        .lg-stage::after { content: ""; position: absolute; left: 50%; bottom: -2cqh; width: 92cqh; height: 9cqh; transform: translateX(-50%);
+          background: radial-gradient(closest-side, rgba(0,0,0,.7), transparent); filter: blur(10px); pointer-events: none; }
         .lg-dev { position: absolute; }
-        .lg-dev .bez { position: relative; height: 100%; box-sizing: border-box; background: #050607; box-shadow: 0 0 0 1.5px #8a909c, 0 0 0 5px #3a3f4a, 0 0 0 6px #15181e, 0 40px 80px -20px rgba(0,0,0,.6), 0 18px 30px -12px rgba(0,0,0,.45); }
-        .lg-dev .bez::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(125deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 28%, transparent 45%); }
+        /* Titanium frame: a brushed-metal edge (gradient border) around a black glass bezel. */
+        .lg-dev .bez {
+          position: relative; height: 100%; box-sizing: border-box; border: 3px solid transparent;
+          background: linear-gradient(#050607, #050607) padding-box,
+                      linear-gradient(145deg, #c9ced7, #5a606c 22%, #1c1f26 48%, #8f95a1 78%, #3c414c) border-box;
+          box-shadow: 0 0 0 1px rgba(0,0,0,.65), inset 0 0 0 1px rgba(255,255,255,.07),
+                      0 60px 100px -35px rgba(0,0,0,.85), 0 24px 40px -18px rgba(0,0,0,.6);
+        }
+        .lg-dev .bez::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; background: linear-gradient(125deg, rgba(255,255,255,.14), rgba(255,255,255,.03) 26%, transparent 42%); }
         .lg-dev img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
         .lg-dev--tab { height: 94cqh; aspect-ratio: 848 / 1208; left: calc(50% - 52cqh); top: 2cqh; transform: rotate(-3deg); }
         .lg-dev--tab .bez { border-radius: 26px; padding: 12px; }
@@ -305,7 +317,7 @@ function AuthPageInner() {
                 <div className="bez">
                   <span className="island" />
                   <div className="scr">
-                    <Image src="/ferry/showcase/chat-phone.jpg" alt="" width={540} height={1169} priority />
+                    <Image src="/ferry/showcase/chat-products.jpg" alt="" width={540} height={1169} priority />
                   </div>
                 </div>
               </div>

@@ -233,7 +233,7 @@ export default function AssistantCollage({
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 14 }}>
           <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden>
-            <circle cx="29" cy="29" r="23" fill="none" stroke="#1e293b" strokeWidth="6" />
+            <circle cx="29" cy="29" r="23" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="6" />
             <circle
               cx="29"
               cy="29"

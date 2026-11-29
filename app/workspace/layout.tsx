@@ -309,16 +309,16 @@ export default function WorkspaceLayout({
         .ws-nav svg { color: var(--text-muted); transition: color .15s ease; }
         .ws-nav:hover { background: var(--bg-surface); color: var(--text-primary); }
         .ws-nav:hover svg { color: var(--text-primary); }
-        .ws-nav-on, .ws-nav-on:hover { background: #0f172a; color: #fff; font-weight: 600; box-shadow: 0 6px 16px rgba(15,23,42,.18); }
+        .ws-nav-on, .ws-nav-on:hover { background: var(--ink-grad); color: #fff; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 8px 20px -8px rgba(79,92,220,.45); }
         .ws-nav-on svg, .ws-nav-on:hover svg { color: #fff; }
-        [data-theme="dark"] .ws-nav-on, [data-theme="dark"] .ws-nav-on:hover { background: #2b2b2b; color: #e7e5e1; box-shadow: inset 0 0 0 1px #363636; }
-        [data-theme="dark"] .ws-nav-on svg { color: #e7e5e1; }
+        [data-theme="dark"] .ws-nav-on, [data-theme="dark"] .ws-nav-on:hover { background: linear-gradient(180deg, #ffffff, #d9dce6); color: #0b0d12; box-shadow: 0 8px 24px -8px rgba(124,140,255,.5); }
+        [data-theme="dark"] .ws-nav-on svg { color: #0b0d12; }
         .ws-me { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; margin-top: 8px; border-radius: 14px; border: 1px solid transparent; background: var(--bg-surface); cursor: pointer; font-family: inherit; transition: border-color .15s ease, background .15s ease; }
-        .ws-me:hover, .ws-me[aria-expanded="true"] { border-color: var(--border); background: var(--bg-card); }
+        .ws-me:hover, .ws-me[aria-expanded="true"] { border-color: var(--hairline); background: var(--bg-card); }
         .ws-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: none; border-radius: 9px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.85rem; text-decoration: none; cursor: pointer; text-align: left; }
         .ws-menu-item:hover { background: var(--bg-surface); color: var(--text-primary); }
         .ws-menu-out { color: #dc2626; }
-        [data-theme="dark"] .ws-av { background: #2b2b2b !important; color: #e7e5e1 !important; }
+        [data-theme="dark"] .ws-av { background: #1c2130 !important; color: #f1f2f6 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
         .ws-menu-out:hover { color: #dc2626; background: rgba(239,68,68,.06); }
         /* Phones and portrait tablets: the sidebar becomes a slide-in menu. */
         @media (max-width: 899px) {
@@ -376,6 +376,7 @@ export default function WorkspaceLayout({
         }}
       >
         <aside
+          className="ws-aside"
           style={{
             flex: 1,
             minWidth: 0,
@@ -534,6 +535,7 @@ export default function WorkspaceLayout({
 
       {/* ── Main Content ── */}
       <main
+        className="ws-main"
         style={{
           flex: "1 1 0%",
           minWidth: 0,

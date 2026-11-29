@@ -230,20 +230,20 @@ function AuthPageInner() {
 
       <style>{`
         .lg-wrap {
-          --lg-primary: #0f172a; --lg-on-primary: #ffffff; --lg-primary-hover: #1e293b;
-          --lg-text: #0f172a; --lg-muted: #64748b; --lg-faint: #94a3b8; --lg-label: #334155;
-          --lg-surface: #ffffff; --lg-side: #f8fafc; --lg-soft: #eef2f6; --lg-line: #e2e8f0;
-          --lg-input-bg: #ffffff; --lg-brand: #0f172a; --lg-ok-soft: #ecfdf5;
+          --lg-primary: #0d1222; --lg-on-primary: #ffffff; --lg-primary-hover: #1b2236;
+          --lg-text: #0b1020; --lg-muted: #6b7387; --lg-faint: #959cad; --lg-label: #2f3648;
+          --lg-surface: #ffffff; --lg-side: #f5f6fa; --lg-soft: #eceef5; --lg-line: #e3e6ee;
+          --lg-input-bg: #ffffff; --lg-brand: #0b0e16; --lg-ok-soft: #ecfdf5;
           min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--lg-surface);
         }
         [data-theme="dark"] .lg-wrap {
-          --lg-primary: #e7e5e1; --lg-on-primary: #121212; --lg-primary-hover: #ffffff;
-          --lg-text: #e7e5e1; --lg-muted: #a3a19c; --lg-faint: #77756f; --lg-label: #c9c6c0;
-          --lg-surface: #1a1a1a; --lg-side: #121212; --lg-soft: #1f1f1f; --lg-line: #2a2a2a;
-          --lg-input-bg: #171717; --lg-brand: #171717; --lg-ok-soft: rgba(16,185,129,.12);
+          --lg-primary: #f1f2f6; --lg-on-primary: #0b0d12; --lg-primary-hover: #ffffff;
+          --lg-text: #f1f2f6; --lg-muted: #a3a9b8; --lg-faint: #6f7687; --lg-label: #c8ccd6;
+          --lg-surface: #11141b; --lg-side: #08090d; --lg-soft: #161a24; --lg-line: #1e232e;
+          --lg-input-bg: #0b0d13; --lg-brand: #0b0e16; --lg-ok-soft: rgba(16,185,129,.12);
         }
         [data-theme="dark"] .lg-mobile-logo img { filter: invert(1) brightness(1.6); }
-        .lg-brand { position: relative; overflow: hidden; background: var(--lg-brand); color: #e2e8f0; padding: 44px 56px; display: flex; flex-direction: column; justify-content: space-between; }
+        .lg-brand { position: relative; overflow: hidden; background: radial-gradient(70% 60% at 85% 20%, rgba(124,140,255,.28), transparent 70%), radial-gradient(55% 45% at 15% 95%, rgba(57,208,180,.14), transparent 70%), var(--lg-brand); color: #e2e8f0; padding: 44px 56px; display: flex; flex-direction: column; justify-content: space-between; }
         .lg-brand::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px); background-size: 22px 22px; pointer-events: none; }
         .lg-side { display: flex; align-items: center; justify-content: center; padding: 40px 24px; background: var(--lg-side); }
         .lg-card { width: 100%; max-width: 400px; }

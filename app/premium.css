@@ -1,0 +1,127 @@
+/*
+ * Premium layer, loaded after ui.css.
+ * Same components, finer finish: display headings, lit cards, glossy primary actions,
+ * an indigo focus glow and a soft halo behind every page. Colours come from globals.css,
+ * so light and dark mode both follow.
+ */
+
+/* ── type ─────────────────────────────────────────────── */
+h1, h2, .ui-title, .ui-stat__value {
+  font-family: var(--font-display), var(--font-inter), "Inter", system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+h3 { letter-spacing: -0.01em; }
+.ui-title { font-weight: 600; font-size: clamp(1.5rem, 2.4vw, 1.9rem); }
+.ui-eyebrow { letter-spacing: 0.12em; font-weight: 600; }
+.ui-label { letter-spacing: 0.06em; font-weight: 600; }
+::selection { background: color-mix(in srgb, var(--glow) 28%, transparent); }
+
+/* Titles read as lit metal in dark mode. */
+[data-theme="dark"] .ui-title {
+  background: linear-gradient(180deg, #ffffff 35%, #b9bfd0);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* ── page ground: a soft halo behind the content ──────── */
+.ws-main {
+  background:
+    radial-gradient(1100px 520px at 88% -8%, var(--halo-1), transparent 62%),
+    radial-gradient(800px 460px at 8% 108%, var(--halo-2), transparent 62%),
+    var(--bg) !important;
+}
+
+/* ── sidebar: a glass panel ───────────────────────────── */
+.ws-aside {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg-card) 96%, var(--glow)), var(--bg-card)) !important;
+  border: 1px solid var(--hairline) !important;
+  box-shadow: var(--card-highlight), 0 1px 2px rgba(16, 24, 40, 0.04), 0 18px 40px -18px rgba(16, 24, 40, 0.18) !important;
+}
+[data-theme="dark"] .ws-aside {
+  background: linear-gradient(180deg, #121620, #0c0e14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 60px -20px rgba(0, 0, 0, 0.85) !important;
+}
+
+/* ── cards ────────────────────────────────────────────── */
+.ui-card {
+  border-color: var(--hairline);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+}
+.ui-card--raised { border-radius: 20px; box-shadow: var(--card-shadow); }
+.ui-card--muted { box-shadow: none; }
+[data-theme="dark"] .ui-card { background: linear-gradient(180deg, #131722, var(--bg-card)); }
+[data-theme="dark"] .ui-card--muted { background: var(--bg-surface); }
+
+/* Cards built with inline styles on older pages get the same lift.
+   Inline styles set colour and border only, so shadow and the lit top edge can be added here. */
+.ws-main [style*="background-color: var(--bg-card)"][style*="border-radius"]:not([style*="box-shadow"]),
+.ws-main [style*="background: var(--bg-card)"][style*="border-radius"]:not([style*="box-shadow"]) {
+  box-shadow: var(--card-shadow);
+}
+[data-theme="dark"] .ws-main [style*="background-color: var(--bg-card)"][style*="border-radius"] {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.022), transparent 45%);
+}
+
+/* ── buttons ──────────────────────────────────────────── */
+.ui-btn { border-radius: 11px; letter-spacing: -0.005em; }
+.ui-btn--sm { border-radius: 10px; }
+.ui-btn--primary {
+  background: var(--ink-grad);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(11, 16, 32, 0.25), 0 6px 14px -6px rgba(11, 16, 32, 0.35);
+}
+.ui-btn--primary:hover:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 24px -8px color-mix(in srgb, var(--glow) 55%, transparent);
+}
+/* Dark mode: the main action is the bright one, like a lit key. */
+[data-theme="dark"] .ui-btn--primary {
+  background: linear-gradient(180deg, #ffffff, #d9dce6);
+  color: #0b0d12;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 8px 22px -8px rgba(124, 140, 255, 0.45);
+}
+[data-theme="dark"] .ui-btn--primary:hover:not(:disabled) {
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 12px 30px -8px rgba(124, 140, 255, 0.65);
+}
+.ui-btn--secondary { border-color: var(--border); box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04); }
+[data-theme="dark"] .ui-btn--secondary { background: linear-gradient(180deg, #161a24, #11141b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+.ui-btn:focus-visible, .ui-icon-btn:focus-visible, .ui-tabs button:focus-visible, .ui-chip-btn:focus-visible {
+  outline: 2px solid var(--glow); outline-offset: 2px;
+}
+
+/* ── fields ───────────────────────────────────────────── */
+.ui-input { border-radius: 10px; background: var(--bg-card); }
+[data-theme="dark"] .ui-input { background: #0b0d13; }
+.ui-input:focus {
+  border-color: color-mix(in srgb, var(--glow) 70%, var(--border));
+  box-shadow: 0 0 0 4px var(--accent-glow);
+}
+
+/* ── tabs, segmented, chips ───────────────────────────── */
+.ui-tabs { border-radius: 12px; padding: 0.28rem; background: color-mix(in srgb, var(--text-primary) 5%, transparent); }
+.ui-tabs button { border-radius: 9px; }
+.ui-tabs button.is-active { box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 4px 10px -4px rgba(16, 24, 40, 0.12); }
+[data-theme="dark"] .ui-tabs { background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px var(--hairline); }
+[data-theme="dark"] .ui-tabs button.is-active { background: #1c2130; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 12px -4px rgba(0, 0, 0, 0.6); }
+.ui-segmented { border-radius: 12px; border-color: var(--hairline); }
+.ui-chip-btn.is-active { border-color: color-mix(in srgb, var(--glow) 45%, var(--border)); background: color-mix(in srgb, var(--glow) 10%, transparent); }
+
+/* ── menus, dialogs, notices ──────────────────────────── */
+.ui-menu { border-radius: 12px; border-color: var(--hairline); box-shadow: var(--shadow-lg); padding: 0.4rem; }
+.ui-menu__item { border-radius: 8px; }
+.ui-scrim { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.ui-dialog { border-radius: 20px; box-shadow: var(--shadow-lg); }
+.ui-notice { border-radius: 14px; }
+.ui-pill { border-color: var(--hairline); box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04); }
+
+/* ── table ────────────────────────────────────────────── */
+.ui-table th { letter-spacing: 0.08em; font-weight: 600; }
+.ui-table tbody tr { transition: background 0.15s ease; }
+.ui-table tbody tr:hover td { background: color-mix(in srgb, var(--glow) 4%, transparent); }
+
+/* ── scrollbars ───────────────────────────────────────── */
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text-muted) 35%, transparent); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--text-muted) 60%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-btn, .ui-table tbody tr { transition: none !important; }
+}

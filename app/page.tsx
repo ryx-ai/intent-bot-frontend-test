@@ -264,10 +264,11 @@ function AuthPageInner() {
         .lg-dev--tab { width: 640px; right: calc(50% + 260px); transform: translateY(-52%) rotate(-3deg); }
         .lg-dev--tab .bez { border-radius: 26px; padding: 14px; }
         .lg-dev--tab img { border-radius: 12px; }
-        .lg-dev--phone { width: 220px; left: calc(50% + 280px); transform: translateY(-44%) rotate(4deg); }
+        .lg-dev--phone { width: 250px; left: calc(50% + 255px); transform: translateY(-50%) rotate(3deg); }
         .lg-dev--phone .bez { border-radius: 40px; padding: 9px; }
-        .lg-dev--phone img { border-radius: 32px; }
-        .lg-dev--phone .island { position: absolute; top: 17px; left: 50%; transform: translateX(-50%); width: 30%; height: 18px; border-radius: 999px; background: #000; z-index: 2; }
+        .lg-dev--phone .scr { border-radius: 32px; overflow: hidden; background: #ffffff; padding-top: 34px; }
+        .lg-dev--phone img { border-radius: 0; }
+        .lg-dev--phone .island { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: 30%; height: 18px; border-radius: 999px; background: #000; z-index: 2; }
         .lg-side { position: relative; z-index: 2; width: 100%; display: flex; align-items: center; justify-content: center; padding: 96px 20px; }
         .lg-card {
           width: 100%; max-width: 440px; padding: 36px 34px; border-radius: 26px;
@@ -277,9 +278,9 @@ function AuthPageInner() {
         }
         [data-theme="dark"] .lg-card { box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 40px 100px -30px rgba(0,0,0,.85), 0 0 0 1px rgba(124,140,255,.06); }
         /* Screens sit beside the card, never under it; they shrink with the window. */
-        @media (max-width: 1700px) { .lg-dev--tab { width: 480px; right: calc(50% + 250px); } .lg-dev--phone { width: 200px; left: calc(50% + 265px); } }
-        @media (max-width: 1460px) { .lg-dev--tab { width: 420px; right: calc(50% + 245px); } .lg-dev--phone { width: 180px; left: calc(50% + 255px); } }
-        @media (max-width: 1300px) { .lg-dev--tab { width: 360px; right: calc(50% + 240px); } .lg-dev--phone { width: 160px; left: calc(50% + 250px); } }
+        @media (max-width: 1700px) { .lg-dev--tab { width: 480px; right: calc(50% + 250px); } .lg-dev--phone { width: 220px; left: calc(50% + 250px); } }
+        @media (max-width: 1460px) { .lg-dev--tab { width: 420px; right: calc(50% + 245px); } .lg-dev--phone { width: 195px; left: calc(50% + 245px); } }
+        @media (max-width: 1300px) { .lg-dev--tab { width: 360px; right: calc(50% + 240px); } .lg-dev--phone { width: 170px; left: calc(50% + 240px); } }
         @media (max-width: 1180px), (max-height: 640px) { .lg-dev { display: none; } }
         @media (max-width: 760px) { .lg-tagline { display: none; } .lg-top { top: 22px; left: 20px; right: 20px; } .lg-points { position: static; } }
         .lg-input { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--lg-line); padding: 12px 14px; font-size: 14px; color: var(--lg-text); background: var(--lg-input-bg); outline: none; font-family: inherit; transition: border-color .15s, box-shadow .15s; }
@@ -323,7 +324,9 @@ function AuthPageInner() {
           <div className="lg-dev lg-dev--phone" aria-hidden>
             <div className="bez">
               <span className="island" />
-              <Image src="/ferry/showcase/chat-phone.jpg" alt="" width={540} height={1169} priority />
+              <div className="scr">
+                <Image src="/ferry/showcase/chat-phone.jpg" alt="" width={540} height={1169} priority />
+              </div>
             </div>
           </div>
 

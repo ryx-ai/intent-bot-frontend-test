@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
+import PasswordChecklist from "../_components/PasswordChecklist";
+import { PASSWORD_MIN_LENGTH, passwordMeetsRules } from "@/lib/passwordRules";
 
 function ResetPasswordContent() {
   const router = useRouter();
@@ -85,8 +87,8 @@ function ResetPasswordContent() {
     e.preventDefault();
     setError("");
 
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-      setError("Use at least 8 characters, with both letters and numbers.");
+    if (!passwordMeetsRules(password)) {
+      setError("Your new password doesn't meet all the rules below the password box yet.");
       return;
     }
 
@@ -209,7 +211,7 @@ function ResetPasswordContent() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
             required
-            minLength={8}
+            minLength={PASSWORD_MIN_LENGTH}
             autoComplete="new-password"
             style={{
               width: "100%",
@@ -241,6 +243,7 @@ function ResetPasswordContent() {
             {showPassword ? "👁️" : "👁️‍🗨️"}
           </button>
         </div>
+        <PasswordChecklist password={password} />
       </div>
 
       {/* Confirm Password */}
@@ -265,7 +268,7 @@ function ResetPasswordContent() {
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="••••••••"
             required
-            minLength={8}
+            minLength={PASSWORD_MIN_LENGTH}
             autoComplete="new-password"
             style={{
               width: "100%",

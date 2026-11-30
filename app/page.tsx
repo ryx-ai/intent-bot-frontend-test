@@ -4,6 +4,8 @@ import { Suspense, useState, useEffect, useCallback, FormEvent } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import Script from "next/script";
+import PasswordChecklist from "./_components/PasswordChecklist";
+import { PASSWORD_MIN_LENGTH, passwordMeetsRules } from "@/lib/passwordRules";
 import { useAuth } from "@/lib/auth";
 import { api, ApiError } from "@/lib/api";
 
@@ -144,6 +146,10 @@ function AuthPageInner() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
+    if (mode === "signup" && !passwordMeetsRules(password)) {
+      setError("Your password doesn't meet all the rules below the password box yet.");
+      return;
+    }
     setLoading(true);
 
     try {
@@ -568,9 +574,9 @@ function AuthPageInner() {
                         className="lg-input"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder={mode === "signup" ? "8+ characters, letters and numbers" : "Your password"}
+                        placeholder={mode === "signup" ? "Create a strong password" : "Your password"}
                         required
-                        minLength={mode === "signup" ? 8 : undefined}
+                        minLength={mode === "signup" ? PASSWORD_MIN_LENGTH : undefined}
                         autoComplete={mode === "signin" ? "current-password" : "new-password"}
                         style={{ paddingRight: 44 }}
                       />
@@ -604,6 +610,7 @@ function AuthPageInner() {
                         )}
                       </button>
                     </div>
+                    {mode === "signup" && <PasswordChecklist password={password} />}
                   </div>
                 )}
 

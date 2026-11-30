@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { SkeletonBlock } from "../../_components/Loader";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
-import { Badge, Button, Card, Checkbox, Dialog, Field, Input, Notice, Page, PageHeader, Select, Textarea } from "../../_components/ui";
+import { Button, Card, Checkbox, Dialog, Field, Input, Notice, Page, PageHeader, Select, Textarea } from "../../_components/ui";
 import type { Plan } from "@/lib/types";
 
 // Feature switches the platform checks (others can still be listed as text).
@@ -200,61 +200,83 @@ export default function PlansAdminPage() {
 
       {!plans && !error && (
         <div className="ui-grid-cards">
-          {[0, 1, 2].map((i) => <SkeletonBlock key={i} height={320} radius={14} />)}
+          {[0, 1, 2].map((i) => <SkeletonBlock key={i} height={420} radius={22} />)}
         </div>
       )}
 
       {plans && (
-        <div className="ui-grid-cards">
-          {plans.map((p) => (
-            <Card key={p.id} style={{ display: "flex", flexDirection: "column", gap: "0.8rem", opacity: p.is_active ? 1 : 0.75 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
-                <div>
-                  <div style={{ fontSize: "1.05rem", fontWeight: 650 }}>{p.name}</div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
-                    {p.slug} · {p.customer_count ?? 0} {(p.customer_count ?? 0) === 1 ? "customer" : "customers"}
+        <div className="pk-grid">
+          {plans.map((p) => {
+            const customers = p.customer_count ?? 0;
+            const cls = `pk-card${p.is_default_trial ? " pk-card--featured" : ""}${p.is_active ? "" : " pk-card--hidden"}`;
+            return (
+              <article key={p.id} className={cls}>
+                {p.is_default_trial && <div className="pk-ribbon">Free for {p.trial_days} days · every new sign-up</div>}
+                <header className="pk-head">
+                  <div style={{ minWidth: 0 }}>
+                    <h3 className="pk-name">{p.name}</h3>
+                    <div className="pk-meta">
+                      <code>{p.slug}</code>
+                      <span>
+                        {customers} {customers === 1 ? "customer" : "customers"}
+                      </span>
+                    </div>
                   </div>
+                  <span className={`pk-status ${p.is_active ? "is-on" : "is-off"}`}>
+                    <i aria-hidden />
+                    {p.is_active ? "On Plans page" : "Hidden"}
+                  </span>
+                </header>
+
+                {p.description && <p className="pk-desc">{p.description}</p>}
+
+                <div className="pk-price">
+                  <span className="pk-amount">{p.price_inr === 0 ? "Free" : `₹${p.price_inr.toLocaleString("en-IN")}`}</span>
+                  {p.price_inr > 0 && <span className="pk-per">/ {p.billing_cycle === "yearly" ? "year" : "month"}</span>}
                 </div>
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
-                  {p.is_active ? <Badge tone="green">On Plans page</Badge> : <Badge tone="grey">Hidden</Badge>}
-                  {p.is_default_trial && <Badge tone="amber">Free trial · {p.trial_days} days</Badge>}
+
+                <dl className="pk-limits">
+                  {[
+                    ["Chat messages a month", limitText(p.max_monthly_messages)],
+                    ["Knowledge files", limitText(p.max_kb_files)],
+                    ["Shop products in chat", limitText(p.max_products)],
+                    ["AI helper uses a day", limitText(p.ai_helper_daily_limit)],
+                  ].map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <ul className="pk-features">
+                  {p.features.map((f) => (
+                    <li key={f}>
+                      <span className="pk-check" aria-hidden>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M5 12.5l4.5 4.5L19 7.5" />
+                        </svg>
+                      </span>
+                      {FEATURE_LABEL[f] ?? f}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="pk-foot">
+                  <Button
+                    variant={p.is_default_trial ? "primary" : "secondary"}
+                    block
+                    onClick={() => {
+                      setFormError("");
+                      setEditing({ ...p, description: p.description ?? "", features: [...p.features] });
+                    }}
+                  >
+                    Edit package
+                  </Button>
                 </div>
-              </div>
-              <div style={{ fontSize: "1.6rem", fontWeight: 700, letterSpacing: "-0.02em" }}>
-                {p.price_inr === 0 ? "Free" : `₹${p.price_inr.toLocaleString("en-IN")}`}
-                {p.price_inr > 0 && <span style={{ fontSize: "0.85rem", fontWeight: 500, color: "var(--text-muted)" }}> / {p.billing_cycle === "yearly" ? "year" : "month"}</span>}
-              </div>
-              <div style={{ display: "grid", gap: 6, fontSize: "0.84rem", borderTop: "1px solid var(--border)", paddingTop: "0.8rem" }}>
-                {[
-                  ["Chat messages a month", limitText(p.max_monthly_messages)],
-                  ["Knowledge files", limitText(p.max_kb_files)],
-                  ["Shop products in chat", limitText(p.max_products)],
-                  ["AI helper uses a day", limitText(p.ai_helper_daily_limit)],
-                ].map(([k, v]) => (
-                  <div key={k} style={{ display: "flex", justifyContent: "space-between", color: "var(--text-secondary)" }}>
-                    <span>{k}</span>
-                    <span style={{ fontWeight: 650, color: "var(--text-primary)" }}>{v}</span>
-                  </div>
-                ))}
-              </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {p.features.map((f) => (
-                  <span key={f} className="ui-chip">{FEATURE_LABEL[f] ?? f}</span>
-                ))}
-              </div>
-              <Button
-                variant="secondary"
-                block
-                style={{ marginTop: "auto" }}
-                onClick={() => {
-                  setFormError("");
-                  setEditing({ ...p, description: p.description ?? "", features: [...p.features] });
-                }}
-              >
-                Edit
-              </Button>
-            </Card>
-          ))}
+              </article>
+            );
+          })}
         </div>
       )}
 

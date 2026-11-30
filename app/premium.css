@@ -136,25 +136,24 @@ h3 { letter-spacing: -0.01em; }
 }
 .pk-card:hover { transform: translateY(-2px); box-shadow: var(--card-shadow-hover); }
 [data-theme="dark"] .pk-card { background: linear-gradient(180deg, #141824, var(--bg-card)); }
-/* The plan new sign-ups get: lit indigo edge and a soft glow. */
+/* The plan new sign-ups get: an ink edge and a soft shadow, in the brand colours. */
 .pk-card--featured {
-  border: 1px solid transparent;
-  background: linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
-              linear-gradient(150deg, var(--glow), color-mix(in srgb, var(--glow-2) 70%, var(--glow)) 55%, var(--hairline)) border-box;
-  box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 24px 50px -24px color-mix(in srgb, var(--glow) 55%, transparent);
+  border: 1.5px solid var(--text-primary);
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 24px 48px -24px rgba(11,16,32,.35);
 }
 [data-theme="dark"] .pk-card--featured {
-  background: linear-gradient(180deg, #171b2a, #11141b) padding-box,
-              linear-gradient(150deg, var(--glow), var(--glow-2) 60%, #1e232e) border-box;
+  border-color: rgba(241,242,246,.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 28px 60px -26px rgba(0,0,0,.85);
 }
 .pk-card--hidden { background: var(--bg-surface); box-shadow: none; }
 .pk-card--hidden .pk-amount, .pk-card--hidden .pk-name { color: var(--text-secondary); }
 .pk-ribbon {
   position: absolute; top: -11px; left: 1.45rem; padding: 3px 11px; border-radius: 999px;
   font-size: .7rem; font-weight: 650; letter-spacing: .02em; color: #fff;
-  background: linear-gradient(90deg, var(--glow), color-mix(in srgb, var(--glow-2) 80%, var(--glow)));
-  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--glow) 70%, transparent);
+  background: var(--ink-grad);
+  box-shadow: 0 6px 16px -6px rgba(11,16,32,.45);
 }
+[data-theme="dark"] .pk-ribbon { background: linear-gradient(180deg, #ffffff, #d9dce6); color: #0b0d12; }
 .pk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .pk-name { margin: 0; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.02em; }
 .pk-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: .76rem; color: var(--text-muted); }
@@ -176,7 +175,7 @@ h3 { letter-spacing: -0.01em; }
 .pk-features { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .pk-features li { display: flex; align-items: flex-start; gap: 9px; font-size: .84rem; color: var(--text-primary); }
 .pk-features svg { flex-shrink: 0; margin-top: 1px; }
-.pk-check { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: color-mix(in srgb, var(--glow) 12%, transparent); color: var(--glow); }
-.pk-card--featured .pk-check { background: linear-gradient(135deg, var(--glow), var(--glow-2)); color: #fff; }
+.pk-check { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--bg-hover); color: var(--text-secondary); }
+.pk-card--featured .pk-check { background: var(--text-primary); color: var(--bg-card); }
 .pk-foot { margin-top: auto; padding-top: .3rem; }
 @media (prefers-reduced-motion: reduce) { .pk-card { transition: none; } .pk-card:hover { transform: none; } }

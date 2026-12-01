@@ -7,6 +7,7 @@ import { api, ApiError } from "@/lib/api";
 import { clearAdminReturnPath, peekAdminReturnPath, sanitizeAdminReturnPath } from "@/lib/admin-auth";
 import { SkeletonBlock } from "../../_components/Loader";
 import { Badge, Button, Card, Field, Input, Notice, Page, PageHeader } from "../../_components/ui";
+import ChangePasswordForm from "../../_components/ChangePasswordForm";
 
 interface Status {
   required: boolean;
@@ -283,6 +284,15 @@ function SecurityPageInner() {
           )}
         </Card>
       )}
+      <Card style={{ display: "grid", gap: "1rem", padding: "1.3rem 1.4rem", maxWidth: 520 }}>
+        <div>
+          <div style={{ fontWeight: 700, fontSize: "1rem" }}>Password</div>
+          <div style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginTop: 2 }}>
+            Change your password here. You&apos;ll need your current one.
+          </div>
+        </div>
+        <ChangePasswordForm />
+      </Card>
     </Page>
   );
 }

@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
+import { classifyAdminError } from "@/lib/admin-auth";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
 import { Button, Dialog, Input, Notice, Page, PageHeader, Select } from "../../_components/ui";
+import { TwoStepSetupRequired } from "../_components/TwoStepSetupRequired";
 import type { UserInfo } from "@/lib/types";
 
 interface GlobalPromptResponse {
@@ -52,6 +54,7 @@ export default function CorePromptAdminPage() {
   const [templateText, setTemplateText] = useState("");
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [twoStepSetupRequired, setTwoStepSetupRequired] = useState(false);
 
   // Preview Modal
   const [showPreviewModal, setShowPreviewModal] = useState(false);
@@ -62,45 +65,41 @@ export default function CorePromptAdminPage() {
   // Reset Confirm Dialog
   const [showResetDialog, setShowResetDialog] = useState(false);
 
+  const loadData = useCallback(async () => {
+    try {
+      const user = await api.get<UserInfo>("/api/auth/me");
+      if (user.role !== "super_admin") {
+        router.replace("/workspace/testing");
+        return;
+      }
+
+      const data = await api.get<GlobalPromptResponse>("/api/admin/core-prompt");
+      setConfig(data);
+      setTemplateText(data.template || data.default_template || "");
+      setFeedback(null);
+      setTwoStepSetupRequired(false);
+    } catch (err) {
+      const classified = classifyAdminError(err, {
+        fallback: "Failed to load Core System Prompt configuration.",
+      });
+      if (classified.kind === "two_step_setup_required") {
+        setTwoStepSetupRequired(true);
+        setFeedback(null);
+        return;
+      }
+      setTwoStepSetupRequired(false);
+      setFeedback({ type: "error", message: classified.message });
+    } finally {
+      setLoading(false);
+    }
+  }, [router]);
+
   // Load config & verify super admin
   useEffect(() => {
-    let isMounted = true;
-
-    async function loadData() {
-      try {
-        const user = await api.get<UserInfo>("/api/auth/me");
-        if (user.role !== "super_admin") {
-          router.replace("/workspace/testing");
-          return;
-        }
-
-        const data = await api.get<GlobalPromptResponse>("/api/admin/core-prompt");
-        if (!isMounted) return;
-        setConfig(data);
-        setTemplateText(data.template || data.default_template || "");
-      } catch (err) {
-        if (!isMounted) return;
-        if (err instanceof ApiError && err.status === 403) {
-          router.replace("/workspace/testing");
-          return;
-        }
-        setFeedback({
-          type: "error",
-          message:
-            err instanceof ApiError && err.detail
-              ? err.detail
-              : "Failed to load Core System Prompt configuration.",
-        });
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    }
-
-    loadData();
-    return () => {
-      isMounted = false;
-    };
-  }, [router]);
+    // Initial load of the core prompt configuration from the server.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadData();
+  }, [loadData]);
 
   // Insert token helper
   const handleInsertToken = (token: string) => {
@@ -150,11 +149,14 @@ export default function CorePromptAdminPage() {
         message: `Global Core System Prompt updated successfully (v${updated.version}). Changes propagate to all platform-managed tenant agents.`,
       });
     } catch (err) {
-      if (err instanceof ApiError && err.detail) {
-        setFeedback({ type: "error", message: err.detail });
-      } else {
-        setFeedback({ type: "error", message: "Failed to save Core System Prompt template." });
+      const classified = classifyAdminError(err, {
+        fallback: "Failed to save Core System Prompt template.",
+      });
+      if (classified.kind === "two_step_setup_required") {
+        setTwoStepSetupRequired(true);
+        return;
       }
+      setFeedback({ type: "error", message: classified.message });
     } finally {
       setSaving(false);
     }
@@ -175,13 +177,15 @@ export default function CorePromptAdminPage() {
         message: "Successfully reset Core System Prompt to platform default. Tenant agents inherit standard platform guardrails.",
       });
     } catch (err) {
-      setFeedback({
-        type: "error",
-        message:
-          err instanceof ApiError && err.detail
-            ? err.detail
-            : "Failed to reset Core System Prompt.",
+      const classified = classifyAdminError(err, {
+        fallback: "Failed to reset Core System Prompt.",
       });
+      if (classified.kind === "two_step_setup_required") {
+        setShowResetDialog(false);
+        setTwoStepSetupRequired(true);
+        return;
+      }
+      setFeedback({ type: "error", message: classified.message });
     } finally {
       setResetting(false);
     }
@@ -211,13 +215,15 @@ export default function CorePromptAdminPage() {
       setPreviewOutput(res.preview);
       setShowPreviewModal(true);
     } catch (err) {
-      setFeedback({
-        type: "error",
-        message:
-          err instanceof ApiError && err.detail
-            ? err.detail
-            : "Failed to generate prompt preview.",
+      const classified = classifyAdminError(err, {
+        fallback: "Failed to generate prompt preview.",
       });
+      if (classified.kind === "two_step_setup_required") {
+        setShowPreviewModal(false);
+        setTwoStepSetupRequired(true);
+        return;
+      }
+      setFeedback({ type: "error", message: classified.message });
     } finally {
       setPreviewing(false);
     }
@@ -251,6 +257,32 @@ export default function CorePromptAdminPage() {
           <span>Loading platform Core System Prompt configuration...</span>
         </div>
       </div>
+    );
+  }
+
+  if (twoStepSetupRequired) {
+    return (
+      <Page>
+        <PageHeader
+          eyebrow="Platform"
+          title="Core prompt"
+          description="The master instructions every customer's assistant follows. Saving here changes every assistant on the platform."
+        />
+        <TwoStepSetupRequired onRefresh={loadData} />
+      </Page>
+    );
+  }
+
+  if (!config && feedback?.type === "error") {
+    return (
+      <Page>
+        <PageHeader
+          eyebrow="Platform"
+          title="Core prompt"
+          description="The master instructions every customer's assistant follows. Saving here changes every assistant on the platform."
+        />
+        <Notice tone="error">{feedback.message}</Notice>
+      </Page>
     );
   }
 

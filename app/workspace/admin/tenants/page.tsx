@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
+import { classifyAdminError } from "@/lib/admin-auth";
 import { Button, Dialog, Input, Notice, Page, PageHeader } from "../../_components/ui";
+import { TwoStepSetupRequired } from "../_components/TwoStepSetupRequired";
 
 interface Tenant {
   id: number;
@@ -57,17 +59,19 @@ function getPagePills(current: number, total: number): (number | string)[] {
   return [1, "...", current - 1, current, current + 1, "...", total];
 }
 
-function errorMessage(err: unknown, fallback: string) {
-  if (!(err instanceof ApiError)) return "Network error. Check connection.";
-  if (err.status === 401) return "Please log in again as Super Admin.";
-  if (err.status === 403) return "Access denied. Super Admin role required.";
-  return err.detail || fallback;
+function classifyTenantsError(err: unknown, fallback: string) {
+  return classifyAdminError(err, {
+    fallback,
+    forbiddenMessage: "Access denied. Super Admin role required.",
+    unauthorizedMessage: "Please log in again as Super Admin.",
+  });
 }
 
 export default function TenantsAdminPage() {
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [twoStepSetupRequired, setTwoStepSetupRequired] = useState(false);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
@@ -110,7 +114,13 @@ export default function TenantsAdminPage() {
       await loadStats();
       await loadTenants();
     } catch (err) {
-      setError(errorMessage(err, "Failed to delete tenant."));
+      const classified = classifyTenantsError(err, "Failed to delete tenant.");
+      if (classified.kind === "two_step_setup_required") {
+        setDeleteTarget(null);
+        setTwoStepSetupRequired(true);
+        return;
+      }
+      setError(classified.message);
     } finally {
       setDeleting(false);
     }
@@ -151,7 +161,13 @@ export default function TenantsAdminPage() {
       await loadStats();
       await loadTenants();
     } catch (err) {
-      setError(errorMessage(err, `Failed to ${isSuspended ? "unsuspend" : "suspend"} tenant.`));
+      const classified = classifyTenantsError(err, `Failed to ${isSuspended ? "unsuspend" : "suspend"} tenant.`);
+      if (classified.kind === "two_step_setup_required") {
+        setSuspendTarget(null);
+        setTwoStepSetupRequired(true);
+        return;
+      }
+      setError(classified.message);
       await loadTenants();
     } finally {
       setSuspending(false);
@@ -179,8 +195,11 @@ export default function TenantsAdminPage() {
           expired: res.expired ?? res.suspended ?? 0,
         });
       }
-    } catch {
-      // Retain existing
+    } catch (err) {
+      const classified = classifyTenantsError(err, "Failed to load tenant stats.");
+      if (classified.kind === "two_step_setup_required") {
+        setTwoStepSetupRequired(true);
+      }
     }
   }, []);
 
@@ -205,6 +224,7 @@ export default function TenantsAdminPage() {
         ? res.items
         : [];
       setTenants(list);
+      setTwoStepSetupRequired(false);
 
       if (!Array.isArray(res) && res?.pagination) {
         setPagination(res.pagination);
@@ -219,12 +239,23 @@ export default function TenantsAdminPage() {
         });
       }
     } catch (err) {
-      setError(errorMessage(err, "Failed to load tenants."));
+      const classified = classifyTenantsError(err, "Failed to load tenants.");
       setTenants([]);
+      if (classified.kind === "two_step_setup_required") {
+        setError("");
+        setTwoStepSetupRequired(true);
+        return;
+      }
+      setTwoStepSetupRequired(false);
+      setError(classified.message);
     } finally {
       setLoading(false);
     }
   }, [page, pageSize, debouncedSearch, filterStatus]);
+
+  const refreshAccess = useCallback(async () => {
+    await Promise.all([loadStats(), loadTenants()]);
+  }, [loadStats, loadTenants]);
 
   useEffect(() => {
     loadStats();
@@ -272,18 +303,22 @@ export default function TenantsAdminPage() {
         description="Every customer workspace on the platform, with its plan and status."
       />
 
-      {(actionSuccess || error) && (
-        <Notice tone={error ? "error" : "success"}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ flex: 1 }}>{error || actionSuccess}</span>
-            <button type="button" className="ui-close" aria-label="Dismiss" onClick={() => (error ? setError("") : setActionSuccess(""))}>
-              &times;
-            </button>
-          </div>
-        </Notice>
-      )}
+      {twoStepSetupRequired ? (
+        <TwoStepSetupRequired onRefresh={refreshAccess} />
+      ) : (
+        <>
+          {(actionSuccess || error) && (
+            <Notice tone={error ? "error" : "success"}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span style={{ flex: 1 }}>{error || actionSuccess}</span>
+                <button type="button" className="ui-close" aria-label="Dismiss" onClick={() => (error ? setError("") : setActionSuccess(""))}>
+                  &times;
+                </button>
+              </div>
+            </Notice>
+          )}
 
-      {/* Metrics Cards (click to filter) */}
+          {/* Metrics Cards (click to filter) */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "0.9rem" }}>
         {[
           { key: "all", label: "All tenants", value: stats.total, dot: "var(--ink)", hint: "Total workspaces" },
@@ -777,6 +812,8 @@ export default function TenantsAdminPage() {
           );
         })()}
       </Dialog>
+        </>
+      )}
     </Page>
   );
 }

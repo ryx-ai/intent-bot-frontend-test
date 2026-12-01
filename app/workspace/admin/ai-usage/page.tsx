@@ -1,9 +1,11 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
-import { api, ApiError } from "@/lib/api";
+import { Fragment, useCallback, useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import { classifyAdminError } from "@/lib/admin-auth";
 import { SkeletonBlock } from "../../_components/Loader";
 import { Card, Notice, Page, PageHeader, StatTile } from "../../_components/ui";
+import { TwoStepSetupRequired } from "../_components/TwoStepSetupRequired";
 
 interface FeatureUsage {
   calls: number;
@@ -74,25 +76,35 @@ export default function AiUsagePage() {
   const [days, setDays] = useState(30);
   const [data, setData] = useState<UsageSummary | null>(null);
   const [error, setError] = useState("");
+  const [twoStepSetupRequired, setTwoStepSetupRequired] = useState(false);
   const [open, setOpen] = useState<number | null | "none">("none");
 
-  useEffect(() => {
-    let alive = true;
-    api
-      .get<UsageSummary>(`/api/admin/tenants/ai-usage?days=${days}`)
-      .then((d) => {
-        if (alive) {
-          setData(d);
-          setError("");
-        }
-      })
-      .catch((e) => {
-        if (alive) setError(e instanceof ApiError && typeof e.detail === "string" ? e.detail : "Couldn't load AI usage.");
+  const loadUsage = useCallback(async () => {
+    try {
+      const d = await api.get<UsageSummary>(`/api/admin/tenants/ai-usage?days=${days}`);
+      setData(d);
+      setError("");
+      setTwoStepSetupRequired(false);
+    } catch (e) {
+      const classified = classifyAdminError(e, {
+        fallback: "Couldn't load AI usage.",
       });
-    return () => {
-      alive = false;
-    };
+      if (classified.kind === "two_step_setup_required") {
+        setData(null);
+        setError("");
+        setTwoStepSetupRequired(true);
+        return;
+      }
+      setTwoStepSetupRequired(false);
+      setError(classified.message);
+    }
   }, [days]);
+
+  useEffect(() => {
+    // Load AI usage for the selected time window.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadUsage();
+  }, [loadUsage]);
 
   const totals = data?.tenants.reduce(
     (acc, t) => {
@@ -117,26 +129,30 @@ export default function AiUsagePage() {
           </>
         }
         actions={
-          <div className="ui-segmented">
-            {PERIODS.map((p) => (
-              <button key={p} type="button" className={days === p ? "is-active" : undefined} onClick={() => setDays(p)}>
-                {p} days
-              </button>
-            ))}
-          </div>
+          !twoStepSetupRequired ? (
+            <div className="ui-segmented">
+              {PERIODS.map((p) => (
+                <button key={p} type="button" className={days === p ? "is-active" : undefined} onClick={() => setDays(p)}>
+                  {p} days
+                </button>
+              ))}
+            </div>
+          ) : undefined
         }
       />
 
-      {error && <Notice tone="error">{error}</Notice>}
+      {twoStepSetupRequired && <TwoStepSetupRequired onRefresh={loadUsage} />}
 
-      {!data && !error && (
+      {!twoStepSetupRequired && error && <Notice tone="error">{error}</Notice>}
+
+      {!twoStepSetupRequired && !data && !error && (
         <div style={{ display: "grid", gap: 12 }}>
           <SkeletonBlock height={84} radius={14} />
           <SkeletonBlock height={260} radius={14} />
         </div>
       )}
 
-      {data && totals && (
+      {!twoStepSetupRequired && data && totals && (
         <>
           <div className="ui-grid-stats">
             <StatTile label="Total cost" value={rupees(data.total_cost_inr)} sub={dollars(data.total_cost_usd)} />

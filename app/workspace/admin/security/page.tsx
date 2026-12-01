@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import QRCode from "qrcode";
 import { api, ApiError } from "@/lib/api";
+import { clearAdminReturnPath, peekAdminReturnPath, sanitizeAdminReturnPath } from "@/lib/admin-auth";
 import { SkeletonBlock } from "../../_components/Loader";
 import { Badge, Button, Card, Field, Input, Notice, Page, PageHeader } from "../../_components/ui";
 
@@ -56,7 +57,22 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
 }
 
 export default function SecurityPage() {
+  return (
+    <Suspense
+      fallback={
+        <Page narrow>
+          <SkeletonBlock height={160} radius={14} />
+        </Page>
+      }
+    >
+      <SecurityPageInner />
+    </Suspense>
+  );
+}
+
+function SecurityPageInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [status, setStatus] = useState<Status | null>(null);
   const [error, setError] = useState("");
   const [setup, setSetup] = useState<{ secret: string; link: string; qr: string } | null>(null);
@@ -64,10 +80,18 @@ export default function SecurityPage() {
   const [busy, setBusy] = useState(false);
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
   const [regenOpen, setRegenOpen] = useState(false);
+  const [storedReturnPath] = useState<string | null>(() => peekAdminReturnPath());
+
+  const nextParam = searchParams.get("next");
+  const returnDestination = sanitizeAdminReturnPath(nextParam ?? storedReturnPath);
 
   const load = useCallback(async () => {
     try {
-      setStatus(await api.get<Status>("/api/auth/two-step/status"));
+      const nextStatus = await api.get<Status>("/api/auth/two-step/status");
+      setStatus(nextStatus);
+      if (nextStatus.enabled) {
+        clearAdminReturnPath();
+      }
     } catch (err) {
       setError(errorText(err, "Couldn't load your sign-in settings."));
     }
@@ -155,7 +179,14 @@ export default function SecurityPage() {
         <>
           <RecoveryCodes codes={recoveryCodes} />
           <div>
-            <Button onClick={() => router.push("/workspace/admin/tenants")}>I&apos;ve saved them, continue</Button>
+            <Button
+              onClick={() => {
+                clearAdminReturnPath();
+                router.push(returnDestination);
+              }}
+            >
+              I&apos;ve saved them, continue
+            </Button>
           </div>
         </>
       )}

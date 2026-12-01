@@ -53,18 +53,9 @@ class ApiError extends Error {
 
 // Skip the global 401/403 → login redirect for the auth endpoints (where 401/403 has
 // specific in-page meaning) and when we're already sitting on the login page.
+// Note: 403 `two_step_setup_required` is intentionally handled in-page so protected
+// admin screens can render the onboarding experience and preserve the destination.
 function maybeRedirectOnAuthError(endpoint: string, status: number, detail?: string) {
-  if (
-    status === 403 &&
-    detail === "two_step_setup_required" &&
-    typeof window !== "undefined" &&
-    window.location.pathname !== "/workspace/admin/security"
-  ) {
-    // Full page load on purpose: this runs outside React (like the login redirect below).
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.href = "/workspace/admin/security";
-    return;
-  }
   if (
     (status === 401 || (status === 403 && (detail === "tenant_suspended" || detail === "tenant_deleted"))) &&
     typeof window !== "undefined" &&
@@ -120,7 +111,11 @@ async function request<T = unknown>(
         const formatted = formatErrorDetail(rawDetail);
         detail = formatted || (typeof rawDetail === "string" ? rawDetail : undefined);
         message = detail || message;
-      } catch {
+
+        maybeRedirectOnAuthError(endpoint, res.status, detail);
+        throw new ApiError(message, res.status, detail, rawDetail);
+      } catch (err) {
+        if (err instanceof ApiError) throw err;
         message = await res.text().catch(() => "Unknown error");
       }
     } else {
@@ -254,16 +249,19 @@ export const api = {
   getBlob: async (endpoint: string): Promise<Blob> => {
     const res = await fetchWithCreds(endpoint);
     if (!res.ok) {
-      maybeRedirectOnAuthError(endpoint, res.status);
       let msg = "Download failed";
+      let detail: string | undefined;
+      let rawDetail: unknown;
       try {
         const err = await res.json();
-        const raw = err.detail ?? err.error ?? err.message;
-        msg = formatErrorDetail(raw) || msg;
+        rawDetail = err.detail ?? err.error ?? err.message;
+        detail = formatErrorDetail(rawDetail);
+        msg = detail || msg;
       } catch {
         // non-json response
       }
-      throw new ApiError(msg, res.status);
+      maybeRedirectOnAuthError(endpoint, res.status, detail);
+      throw new ApiError(msg, res.status, detail, rawDetail);
     }
     return res.blob();
   },

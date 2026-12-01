@@ -9,7 +9,7 @@ export const PASSWORD_RULES: { key: string; label: string; test: (pw: string) =>
   { key: "upper", label: "An upper-case letter (A-Z)", test: (pw) => /[A-Z]/.test(pw) },
   { key: "lower", label: "A lower-case letter (a-z)", test: (pw) => /[a-z]/.test(pw) },
   { key: "number", label: "A number (0-9)", test: (pw) => /\d/.test(pw) },
-  { key: "special", label: "A special character, like ! @ # $ % - _", test: (pw) => /[^A-Za-z0-9\s]/.test(pw) },
+  { key: "special", label: "A symbol (! @ # $ % - _)", test: (pw) => /[^A-Za-z0-9\s]/.test(pw) },
 ];
 
 export function passwordMeetsRules(pw: string): boolean {

@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import { api, ApiError } from "@/lib/api";
 import { SkeletonBlock } from "../../_components/Loader";
 import { Badge, Button, Card, Field, Input, Notice, Page, PageHeader } from "../../_components/ui";
+import type { UserInfo } from "@/lib/types";
 import ChangePasswordForm from "../../_components/ChangePasswordForm";
 
 interface Status {
@@ -65,6 +66,11 @@ export default function SecurityPage() {
   const [busy, setBusy] = useState(false);
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
   const [regenOpen, setRegenOpen] = useState(false);
+  const [me, setMe] = useState<UserInfo | null>(null);
+
+  useEffect(() => {
+    api.get<UserInfo>("/api/auth/me").then(setMe).catch(() => setMe(null));
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -130,138 +136,170 @@ export default function SecurityPage() {
   }
 
   const mustSetUp = status && status.required && !status.enabled;
+  const codesLeft = status?.recovery_codes_left ?? 0;
 
   return (
-    <Page narrow>
-      <PageHeader
-        eyebrow="Platform"
-        title="Security"
-        description={
+    <Page>
+      <div className="sec-wrap">
+        <PageHeader
+          eyebrow="Platform"
+          title="Security"
+          description="Keep the platform admin account safe: your password and the code from your phone."
+        />
+
+        {mustSetUp && !setup && !recoveryCodes && (
+          <Notice tone="warning">
+            <strong>Set up two-step sign-in to continue.</strong> Platform admins need it before they can use the admin pages.
+          </Notice>
+        )}
+        {error && <Notice tone="error">{error}</Notice>}
+
+        {/* Overview */}
+        <div className="sec-overview">
+          <div className="sec-tile">
+            <span className="sec-tile__icon">{ICONS.user}</span>
+            <div style={{ minWidth: 0 }}>
+              <div className="sec-tile__label">Signed in as</div>
+              <div className="sec-tile__value" title={me?.email}>{me?.email ?? "…"}</div>
+            </div>
+          </div>
+          <div className="sec-tile">
+            <span className="sec-tile__icon">{ICONS.phone}</span>
+            <div style={{ minWidth: 0 }}>
+              <div className="sec-tile__label">Two-step sign-in</div>
+              <div className="sec-tile__value">{status ? (status.enabled ? "On · authenticator app" : "Not set up") : "…"}</div>
+            </div>
+          </div>
+          <div className="sec-tile">
+            <span className="sec-tile__icon">{ICONS.key}</span>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div className="sec-tile__label">Recovery codes</div>
+              <div className="sec-tile__value">{status?.enabled ? `${codesLeft} of 8 left` : "None yet"}</div>
+              <div className="sec-meter"><span style={{ width: `${status?.enabled ? (codesLeft / 8) * 100 : 0}%` }} /></div>
+            </div>
+          </div>
+        </div>
+
+        {recoveryCodes && (
           <>
-            Two-step sign-in: after your password, you also type a code from an authenticator app on your phone. A stolen
-            password alone can&apos;t get into the platform admin.
+            <RecoveryCodes codes={recoveryCodes} />
+            <div>
+              <Button onClick={() => router.push("/workspace/admin/tenants")}>I&apos;ve saved them, continue</Button>
+            </div>
           </>
-        }
-      />
+        )}
 
-      {mustSetUp && !setup && !recoveryCodes && (
-        <Notice tone="warning">
-          <strong>Set this up to continue.</strong> Platform admins need two-step sign-in before they can use the admin pages.
-        </Notice>
-      )}
+        {!status && !error && <SkeletonBlock height={220} radius={22} />}
 
-      {error && <Notice tone="error">{error}</Notice>}
-
-      {recoveryCodes && (
-        <>
-          <RecoveryCodes codes={recoveryCodes} />
-          <div>
-            <Button onClick={() => router.push("/workspace/admin/tenants")}>I&apos;ve saved them, continue</Button>
-          </div>
-        </>
-      )}
-
-      {!status && !error && <SkeletonBlock height={160} radius={14} />}
-
-      {status && !recoveryCodes && (
-        <Card style={{ display: "grid", gap: "1rem", padding: "1.3rem 1.4rem" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-            <div>
-              <div style={{ fontWeight: 700, fontSize: "1rem" }}>Two-step sign-in</div>
-              <div style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginTop: 2 }}>
-                {status.enabled ? `On. ${status.recovery_codes_left} of 8 recovery codes left.` : "Not set up yet."}
-              </div>
-            </div>
-            <Badge tone={status.enabled ? "green" : "amber"}>{status.enabled ? "On" : "Off"}</Badge>
-          </div>
-
-          {!status.enabled && !setup && (
-            <div>
-              <ol style={{ margin: "0 0 1rem", paddingLeft: "1.2rem", fontSize: "0.88rem", color: "var(--text-secondary)", lineHeight: 1.7 }}>
-                <li>Install an authenticator app on your phone: Google Authenticator, Microsoft Authenticator or Authy.</li>
-                <li>Scan the QR code we show you.</li>
-                <li>Type the 6-digit code from the app to finish.</li>
-              </ol>
-              <Button disabled={busy} onClick={() => void startSetup()}>
-                {busy ? "Starting…" : "Set up two-step sign-in"}
-              </Button>
-            </div>
-          )}
-
-          {setup && (
-            <form onSubmit={finishSetup} style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "1.4rem", alignItems: "start" }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={setup.qr} alt="QR code for your authenticator app" width={220} height={220} style={{ borderRadius: 12, background: "#fff", padding: 6, border: "1px solid var(--border)" }} />
-              <div style={{ display: "grid", gap: "0.8rem" }}>
-                <div style={{ fontSize: "0.88rem", color: "var(--text-secondary)", lineHeight: 1.55 }}>
-                  Scan this with your authenticator app. Can&apos;t scan? Add an account by hand with this key:
-                  <div className="ui-mono-box" style={{ marginTop: 6, wordBreak: "break-all" }}>
-                    {setup.secret.replace(/(.{4})/g, "$1 ").trim()}
-                  </div>
-                </div>
-                <Field label="Code from the app">
-                  <Input
-                    code
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    placeholder="123456"
-                    autoFocus
-                  />
-                </Field>
-                <div style={{ display: "flex", gap: 8 }}>
-                  <Button type="submit" disabled={busy || code.trim().length !== 6}>
-                    {busy ? "Checking…" : "Turn on"}
-                  </Button>
-                  <Button variant="secondary" onClick={() => setSetup(null)}>
-                    Cancel
-                  </Button>
+        {status && !recoveryCodes && (
+          <div className="sec-grid">
+            {/* Password */}
+            <section className="sec-card" aria-labelledby="sec-pw">
+              <div className="sec-card__head">
+                <span className="sec-card__icon">{ICONS.lock}</span>
+                <div>
+                  <h2 id="sec-pw" className="sec-card__title">Password</h2>
+                  <p className="sec-card__sub">Choose a new password. You&apos;ll need your current one to confirm it&apos;s you.</p>
                 </div>
               </div>
-            </form>
-          )}
+              <ChangePasswordForm />
+              <div className="sec-divider" />
+              <p className="sec-foot">
+                Forgot your current password? Sign out and choose <b>Forgot password?</b> on the sign-in page; we&apos;ll email you a link.
+              </p>
+            </section>
 
-          {status.enabled && (
-            <div style={{ borderTop: "1px solid var(--border)", paddingTop: "1rem" }}>
-              {!regenOpen ? (
-                <Button variant="secondary" onClick={() => { setRegenOpen(true); setCode(""); setError(""); }}>
-                  Get new recovery codes
-                </Button>
-              ) : (
-                <form onSubmit={newRecoveryCodes} style={{ display: "grid", gap: "0.6rem" }}>
-                  <div style={{ fontSize: "0.86rem", color: "var(--text-secondary)" }}>
-                    Type a code from your app. Your old recovery codes will stop working.
+            {/* Two-step */}
+            <section className="sec-card" aria-labelledby="sec-2fa">
+              <div className="sec-card__head">
+                <span className="sec-card__icon">{ICONS.shield}</span>
+                <div>
+                  <h2 id="sec-2fa" className="sec-card__title">Two-step sign-in</h2>
+                  <p className="sec-card__sub">After your password, you type a code from your phone. A stolen password alone can&apos;t get in.</p>
+                </div>
+                <span className="sec-card__status"><Badge tone={status.enabled ? "green" : "amber"}>{status.enabled ? "On" : "Off"}</Badge></span>
+              </div>
+
+              {!status.enabled && !setup && (
+                <div>
+                  <ol style={{ margin: "0 0 1rem", paddingLeft: "1.3rem", fontSize: "0.88rem", color: "var(--text-secondary)", lineHeight: 1.7, listStyle: "decimal" }}>
+                    <li>Install an authenticator app: Google Authenticator, Microsoft Authenticator or Authy.</li>
+                    <li>Scan the QR code we show you.</li>
+                    <li>Type the 6-digit code from the app to finish.</li>
+                  </ol>
+                  <Button disabled={busy} onClick={() => void startSetup()}>
+                    {busy ? "Starting…" : "Set up two-step sign-in"}
+                  </Button>
+                </div>
+              )}
+
+              {setup && (
+                <form onSubmit={finishSetup} style={{ display: "grid", gap: "1.1rem" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={setup.qr} alt="QR code for your authenticator app" width={200} height={200} style={{ borderRadius: 14, background: "#fff", padding: 8, border: "1px solid var(--border)" }} />
+                  <div style={{ fontSize: "0.86rem", color: "var(--text-secondary)", lineHeight: 1.55 }}>
+                    Scan this with your authenticator app. Can&apos;t scan? Add an account by hand with this key:
+                    <div className="ui-mono-box" style={{ marginTop: 6, wordBreak: "break-all" }}>{setup.secret.replace(/(.{4})/g, "$1 ").trim()}</div>
                   </div>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                    <Input code value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" maxLength={6} placeholder="123456" />
-                    <Button type="submit" disabled={busy || code.trim().length !== 6}>
-                      {busy ? "Checking…" : "Get new codes"}
-                    </Button>
-                    <Button variant="secondary" onClick={() => setRegenOpen(false)}>
-                      Cancel
-                    </Button>
+                  <Field label="Code from the app">
+                    <Input code value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="123456" autoFocus />
+                  </Field>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <Button type="submit" disabled={busy || code.trim().length !== 6}>{busy ? "Checking…" : "Turn on"}</Button>
+                    <Button variant="secondary" onClick={() => setSetup(null)}>Cancel</Button>
                   </div>
                 </form>
               )}
-              <p style={{ margin: "0.9rem 0 0", fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
-                Lost your phone and your recovery codes? Someone with server access can turn it off with
-                <code style={{ marginLeft: 4 }}>python -m scripts.reset_two_step --email you@example.com</code>.
-              </p>
-            </div>
-          )}
-        </Card>
-      )}
-      <Card style={{ display: "grid", gap: "1rem", padding: "1.3rem 1.4rem", maxWidth: 520 }}>
-        <div>
-          <div style={{ fontWeight: 700, fontSize: "1rem" }}>Password</div>
-          <div style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginTop: 2 }}>
-            Change your password here. You&apos;ll need your current one.
+
+              {status.enabled && (
+                <>
+                  <div className="pw-strength" style={{ gap: 10 }}>
+                    <div className="pw-strength__top"><span>Recovery codes left</span><b>{codesLeft} of 8</b></div>
+                    <div className="sec-meter" style={{ marginTop: 0 }}><span style={{ width: `${(codesLeft / 8) * 100}%` }} /></div>
+                    <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                      Each code signs you in once if you lose your phone. Get a new set if you&apos;ve used some or can&apos;t find them.
+                    </div>
+                  </div>
+                  {!regenOpen ? (
+                    <div>
+                      <Button variant="secondary" onClick={() => { setRegenOpen(true); setCode(""); setError(""); }}>
+                        Get new recovery codes
+                      </Button>
+                    </div>
+                  ) : (
+                    <form onSubmit={newRecoveryCodes} style={{ display: "grid", gap: "0.6rem" }}>
+                      <div style={{ fontSize: "0.86rem", color: "var(--text-secondary)" }}>
+                        Type a code from your app. Your old recovery codes will stop working.
+                      </div>
+                      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                        <Input code value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" maxLength={6} placeholder="123456" />
+                        <Button type="submit" disabled={busy || code.trim().length !== 6}>{busy ? "Checking…" : "Get new codes"}</Button>
+                        <Button variant="secondary" onClick={() => setRegenOpen(false)}>Cancel</Button>
+                      </div>
+                    </form>
+                  )}
+                  <div className="sec-divider" />
+                  <p className="sec-foot">
+                    Lost your phone and your recovery codes? Someone with server access can turn two-step off with{" "}
+                    <code>python -m scripts.reset_two_step --email you@example.com</code>
+                  </p>
+                </>
+              )}
+            </section>
           </div>
-        </div>
-        <ChangePasswordForm />
-      </Card>
+        )}
+      </div>
     </Page>
   );
 }
+
+const ic = (d: React.ReactNode) => (
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>
+);
+const ICONS = {
+  lock: ic(<><rect x="4" y="11" width="16" height="10" rx="2.5" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>),
+  shield: ic(<><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z" /><path d="M9 12l2 2 4-4" /></>),
+  user: ic(<><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>),
+  phone: ic(<><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18h2" /></>),
+  key: ic(<><circle cx="7.5" cy="15.5" r="4.5" /><path d="M10.7 12.3 20 3M16 7l3 3M14 9l2 2" /></>),
+};

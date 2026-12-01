@@ -5,6 +5,7 @@ import { api, ApiError } from '@/lib/api';
 import { Spinner } from "../_components/Loader";
 import { Button, Field, Input, Notice, PageHeader } from "../_components/ui";
 import type { UserInfo } from "@/lib/types";
+import ChangePasswordForm from "../_components/ChangePasswordForm";
 
 interface UpdateTenantResponse {
   status: string;
@@ -45,6 +46,7 @@ export default function WorkspaceSettingsPage() {
   const [success, setSuccess] = useState('');
   const [sub, setSub] = useState<SubStatus | null>(null);
   const [resetState, setResetState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
 
   const loadUserData = useCallback(async () => {
     try {
@@ -303,22 +305,34 @@ export default function WorkspaceSettingsPage() {
                       ? `We sent a reset link to ${user?.email}. Check your inbox.`
                       : resetState === 'error'
                         ? "Couldn't send the email. Please try again in a few minutes."
-                        : "We'll email you a secure link to set a new password."}
+                        : 'Change it with your current password, or get an email link if you forgot it.'}
                 </div>
               </div>
             </div>
           </div>
+          {showPasswordForm && user?.auth_provider !== 'google' && (
+            <div style={{ marginTop: '1rem' }}>
+              <ChangePasswordForm />
+            </div>
+          )}
           <div style={{ minHeight: '1.5rem' }} />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12, marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid var(--border)', minHeight: 44 }}>
             {user?.auth_provider !== 'google' && (
-              <Button
-                variant="secondary"
-                onClick={sendPasswordReset}
-                disabled={resetState === 'sending' || resetState === 'sent'}
-                className={resetState === 'sent' ? 'ui-btn--done' : undefined}
-              >
-                {resetState === 'sending' ? 'Sending…' : resetState === 'sent' ? '✓ Email sent' : 'Change password'}
-              </Button>
+              <>
+                <button
+                  type="button"
+                  className="ui-link"
+                  onClick={sendPasswordReset}
+                  disabled={resetState === 'sending' || resetState === 'sent'}
+                >
+                  {resetState === 'sending' ? 'Sending…' : resetState === 'sent' ? '✓ Email sent' : 'Forgot it? Email me a link'}
+                </button>
+                {!showPasswordForm && (
+                  <Button variant="secondary" onClick={() => setShowPasswordForm(true)}>
+                    Change password
+                  </Button>
+                )}
+              </>
             )}
           </div>
         </section>

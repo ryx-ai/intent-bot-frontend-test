@@ -27,13 +27,16 @@ type Performance = {
 const card: CSSProperties = {
   position: "relative",
   background: "var(--bg-card)",
-  border: "1px solid var(--border)",
+  borderWidth: 1,
+  borderStyle: "solid",
+  borderColor: "var(--border)",
   borderRadius: 18,
-  boxShadow: "0 1px 2px rgba(15,23,42,.04), 0 6px 20px rgba(15,23,42,.035)",
+  boxShadow: "var(--card-shadow)",
   padding: "1.2rem 1.25rem",
   display: "flex",
   flexDirection: "column",
   minWidth: 0,
+  overflow: "hidden",
   textAlign: "left",
   fontFamily: "inherit",
   color: "var(--text-primary)",
@@ -98,9 +101,20 @@ function Tile({
         ...style,
       }}
     >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-        <span style={{ ...tag, color: dark ? "#94a3b8" : tag.color }}>{label}</span>
-        <span className="ryx-tile-action" style={{ fontSize: "0.74rem", color: dark ? "#94a3b8" : "var(--text-muted)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, minWidth: 0 }}>
+        <span
+          style={{
+            ...tag,
+            color: dark ? "#94a3b8" : tag.color,
+            minWidth: 0,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {label}
+        </span>
+        <span className="ryx-tile-action" style={{ fontSize: "0.74rem", color: dark ? "#94a3b8" : "var(--text-muted)", flexShrink: 0 }}>
           {action} ›
         </span>
       </div>
@@ -225,40 +239,58 @@ export default function AssistantCollage({
       <Link
         href="/workspace/dashboard"
         className="ryx-tile ryx-span-week"
-        style={{ ...card, gridColumn: "span 2", gridRow: "span 2", background: "var(--ink)", borderColor: "var(--ink)", color: "#fff", textDecoration: "none" }}
+        style={{ ...card, gridColumn: "span 2", gridRow: "span 2", textDecoration: "none" }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <span style={{ ...tag, color: "#94a3b8" }}>Results</span>
-          <span className="ryx-tile-action" style={{ fontSize: "0.74rem", color: "#94a3b8" }}>See chats ›</span>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, minWidth: 0 }}>
+          <span style={tag}>Results</span>
+          <span className="ryx-tile-action" style={{ fontSize: "0.74rem", color: "var(--text-muted)", flexShrink: 0 }}>See chats ›</span>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 14 }}>
-          <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden>
-            <circle cx="29" cy="29" r="23" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="6" />
+        <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 14, minWidth: 0 }}>
+          <svg width="58" height="58" viewBox="0 0 58 58" style={{ flexShrink: 0 }} aria-hidden>
             <circle
               cx="29"
               cy="29"
               r="23"
               fill="none"
-              stroke="#fff"
+              stroke="color-mix(in srgb, var(--text-primary) 12%, transparent)"
               strokeWidth="6"
-              strokeLinecap="round"
-              strokeDasharray={`${(2 * Math.PI * 23 * Math.min(100, kept)) / 100} ${2 * Math.PI * 23}`}
-              transform="rotate(-90 29 29)"
             />
+            {kept > 0 && (
+              <circle
+                cx="29"
+                cy="29"
+                r="23"
+                fill="none"
+                stroke="var(--text-primary)"
+                strokeWidth="6"
+                strokeLinecap="round"
+                strokeDasharray={`${(2 * Math.PI * 23 * Math.min(100, kept)) / 100} ${2 * Math.PI * 23}`}
+                transform="rotate(-90 29 29)"
+              />
+            )}
           </svg>
-          <div>
-            <div style={{ fontSize: "1.75rem", fontWeight: 700, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{chats}</div>
-            <div style={{ fontSize: "0.76rem", color: "#94a3b8", marginTop: 4 }}>chats</div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: "1.75rem", fontWeight: 700, lineHeight: 1, fontVariantNumeric: "tabular-nums", color: "var(--text-primary)" }}>{chats}</div>
+            <div style={{ fontSize: "0.76rem", color: "var(--text-muted)", marginTop: 4 }}>chats</div>
           </div>
         </div>
-        <div style={{ marginTop: "auto", paddingTop: 14, display: "grid", gap: 7, fontSize: "0.82rem" }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span style={{ color: "#94a3b8" }}>Kept chatting</span>
-            <b style={{ fontVariantNumeric: "tabular-nums" }}>{kept}%</b>
+        <div
+          style={{
+            marginTop: "auto",
+            paddingTop: 12,
+            borderTop: "1px solid var(--border)",
+            display: "grid",
+            gap: 7,
+            fontSize: "0.82rem",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <span style={{ color: "var(--text-secondary)" }}>Kept chatting</span>
+            <b style={{ fontVariantNumeric: "tabular-nums", color: "var(--text-primary)" }}>{kept}%</b>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span style={{ color: "#94a3b8" }}>Leads</span>
-            <b style={{ fontVariantNumeric: "tabular-nums" }}>{leads}</b>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <span style={{ color: "var(--text-secondary)" }}>Leads</span>
+            <b style={{ fontVariantNumeric: "tabular-nums", color: "var(--text-primary)" }}>{leads}</b>
           </div>
         </div>
       </Link>
@@ -301,7 +333,7 @@ export default function AssistantCollage({
 
       {/* Chat colour */}
       {locked?.colour ? (
-      <Tile label="Chat colour" action="Upgrade" onOpen={toPlans} style={{ gridColumn: isShop ? "span 3" : "span 6", background: "transparent", border: "1.5px dashed var(--border)", boxShadow: "none" }}>
+      <Tile label="Chat colour" action="Upgrade" onOpen={toPlans} style={{ gridColumn: isShop ? "span 3" : "span 6", background: "transparent", borderWidth: 1.5, borderStyle: "dashed", borderColor: "var(--border)", boxShadow: "none" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
           <span style={{ fontSize: "0.95rem", fontWeight: 600, color: "var(--text-secondary)" }}>Standard colour</span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.72rem", fontWeight: 600, padding: "3px 9px", borderRadius: 999, border: "1px solid var(--border)", color: "var(--text-secondary)", background: "var(--bg-card)" }}>
@@ -351,7 +383,7 @@ export default function AssistantCollage({
             <span style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 4 }}>e.g. &ldquo;Keep replies short&rdquo;</span>
           </>
         ) : (
-          <div style={{ display: "grid", gap: 6, marginTop: 10 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 6, marginTop: 10, minWidth: 0 }}>
             {rules.slice(0, 3).map((r) => (
               <div
                 key={r.id}
@@ -359,6 +391,8 @@ export default function AssistantCollage({
                   display: "flex",
                   alignItems: "center",
                   gap: 8,
+                  minWidth: 0,
+                  overflow: "hidden",
                   fontSize: "0.82rem",
                   color: r.is_active ? "var(--text-primary)" : "var(--text-muted)",
                   border: "1px solid var(--border)",
@@ -370,7 +404,12 @@ export default function AssistantCollage({
                   aria-hidden
                   style={{ width: 7, height: 7, borderRadius: "50%", flexShrink: 0, background: r.is_active ? "#10b981" : "#cbd5e1" }}
                 />
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.instruction_text}</span>
+                <span
+                  title={r.instruction_text}
+                  style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                >
+                  {r.instruction_text}
+                </span>
               </div>
             ))}
             {rules.length > 3 && <span style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}>+{rules.length - 3} more</span>}
@@ -404,7 +443,7 @@ export default function AssistantCollage({
           label="Booking link"
           action="Upgrade"
           onOpen={toPlans}
-          style={{ gridColumn: "span 2", background: "transparent", border: "1.5px dashed var(--border)", boxShadow: "none" }}
+          style={{ gridColumn: "span 2", background: "transparent", borderWidth: 1.5, borderStyle: "dashed", borderColor: "var(--border)", boxShadow: "none" }}
         >
           <div style={{ marginTop: "auto" }}><span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.72rem", fontWeight: 600, padding: "3px 9px", borderRadius: 999, border: "1px solid var(--border)", color: "var(--text-secondary)", background: "var(--bg-card)" }}>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
@@ -422,7 +461,7 @@ export default function AssistantCollage({
           onOpen={() => onOpen("booking")}
           style={{
             gridColumn: "span 2",
-            ...(role !== "shop" && !calendarLink ? { background: "transparent", border: "1.5px dashed var(--border)", boxShadow: "none" } : null),
+            ...(role !== "shop" && !calendarLink ? { background: "transparent", borderWidth: 1.5, borderStyle: "dashed", borderColor: "var(--border)", boxShadow: "none" } : null),
           }}
         >
           <div
@@ -484,9 +523,8 @@ export default function AssistantCollage({
         .ryx-collage { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(112px, auto); gap: 14px; }
         .ryx-role-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: auto; }
         .ryx-tile { transition: transform .15s ease, box-shadow .15s ease; }
-        .ryx-tile:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(15,23,42,.05), 0 14px 32px rgba(15,23,42,.07) !important; }
+        .ryx-tile:hover { transform: translateY(-2px); box-shadow: var(--card-shadow-hover) !important; }
         .ryx-tile:hover .ryx-tile-action { color: var(--text-primary) !important; }
-        .ryx-tile.ryx-span-week:hover .ryx-tile-action { color: #fff !important; }
         .ryx-tile:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
         @media (max-width: 1100px) {
           .ryx-collage { grid-template-columns: repeat(2, minmax(0, 1fr)); }

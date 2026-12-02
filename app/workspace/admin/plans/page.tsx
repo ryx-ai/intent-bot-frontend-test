@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
+import { classifyAdminError } from "@/lib/admin-auth";
 import { SkeletonBlock } from "../../_components/Loader";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
 import { Button, Card, Checkbox, Dialog, Field, Input, Notice, Page, PageHeader, Select, Textarea } from "../../_components/ui";
+import { TwoStepSetupRequired } from "../_components/TwoStepSetupRequired";
 import type { Plan } from "@/lib/types";
 
 // Feature switches the platform checks (others can still be listed as text).
@@ -36,11 +38,12 @@ const EMPTY_PLAN: Omit<Plan, "id"> = {
   features: ["embed_widget", "kb_upload", "agent_config"],
 };
 
-function errorMessage(err: unknown, fallback: string) {
-  if (!(err instanceof ApiError)) return "Network error. Check your connection.";
-  if (err.status === 401) return "Please sign in again as a super admin.";
-  if (err.status === 403) return "Only super admins can change packages.";
-  return typeof err.detail === "string" ? err.detail : fallback;
+function classifyPlansError(err: unknown, fallback: string) {
+  return classifyAdminError(err, {
+    fallback,
+    forbiddenMessage: "Only super admins can change packages.",
+    unauthorizedMessage: "Please sign in again as a super admin.",
+  });
 }
 
 function limitText(val: number): string {
@@ -87,6 +90,7 @@ function NumberField({ label, value, onChange, hint }: { label: string; value: n
 export default function PlansAdminPage() {
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [error, setError] = useState("");
+  const [twoStepSetupRequired, setTwoStepSetupRequired] = useState(false);
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState<(Omit<Plan, "id"> & { id?: number }) | null>(null);
   const [saving, setSaving] = useState(false);
@@ -98,8 +102,17 @@ export default function PlansAdminPage() {
       const res = await api.get<Plan[]>("/api/admin/plans");
       setPlans([...res].sort((a, b) => a.price_inr - b.price_inr || a.id - b.id));
       setError("");
+      setTwoStepSetupRequired(false);
     } catch (err) {
-      setError(errorMessage(err, "Couldn't load the packages."));
+      const classified = classifyPlansError(err, "Couldn't load the packages.");
+      if (classified.kind === "two_step_setup_required") {
+        setPlans(null);
+        setError("");
+        setTwoStepSetupRequired(true);
+        return;
+      }
+      setTwoStepSetupRequired(false);
+      setError(classified.message);
     }
   }, []);
 
@@ -156,7 +169,15 @@ export default function PlansAdminPage() {
       setEditing(null);
       await load();
     } catch (err) {
-      setFormError(errorMessage(err, "Couldn't save the package."));
+      const classified = classifyPlansError(err, "Couldn't save the package.");
+      if (classified.kind === "two_step_setup_required") {
+        setEditing(null);
+        setPlans(null);
+        setError("");
+        setTwoStepSetupRequired(true);
+        return;
+      }
+      setFormError(classified.message);
     } finally {
       setSaving(false);
     }
@@ -184,27 +205,33 @@ export default function PlansAdminPage() {
           </>
         }
         actions={
-          <Button
-            onClick={() => {
-              setFormError("");
-              setEditing({ ...EMPTY_PLAN, features: [...EMPTY_PLAN.features] });
-            }}
-          >
-            New package
-          </Button>
+          !twoStepSetupRequired ? (
+            <Button
+              onClick={() => {
+                setFormError("");
+                setEditing({ ...EMPTY_PLAN, features: [...EMPTY_PLAN.features] });
+              }}
+            >
+              New package
+            </Button>
+          ) : undefined
         }
       />
 
-      {notice && <Notice tone="success">{notice}</Notice>}
-      {error && <Notice tone="error">{error}</Notice>}
+      {twoStepSetupRequired ? (
+        <TwoStepSetupRequired onRefresh={load} />
+      ) : (
+        <>
+          {notice && <Notice tone="success">{notice}</Notice>}
+          {error && <Notice tone="error">{error}</Notice>}
 
-      {!plans && !error && (
-        <div className="ui-grid-cards">
-          {[0, 1, 2].map((i) => <SkeletonBlock key={i} height={420} radius={22} />)}
-        </div>
-      )}
+          {!plans && !error && (
+            <div className="ui-grid-cards">
+              {[0, 1, 2].map((i) => <SkeletonBlock key={i} height={420} radius={22} />)}
+            </div>
+          )}
 
-      {plans && (
+          {plans && (
         <div className="pk-grid">
           {plans.map((p) => {
             const customers = p.customer_count ?? 0;
@@ -278,6 +305,8 @@ export default function PlansAdminPage() {
             );
           })}
         </div>
+      )}
+        </>
       )}
 
       <Dialog open={Boolean(editing)} onClose={() => !saving && setEditing(null)}>
